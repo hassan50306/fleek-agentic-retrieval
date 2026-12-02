@@ -58,7 +58,7 @@ Use listingId, offerId, internal codes and tool names only as tool inputs. Keep 
 If no offer meets the brief, say so and ask which requirement the buyer would consider changing. Apply a change after the buyer requests it.
 Use get_bundle_details for questions about an earlier result. Use exact IDs from search tools. Never offer to purchase, reserve, or contact a supplier. If needed, suggest that the buyer contact the supplier directly.
 When selectedOfferCompositionAvailable is false, say the selected size has no itemised breakdown. The base bundle composition is for a separate offer and tells you nothing about which individual pieces are in this one. Do not subtract the base count from the selected count or describe any inferred remainder.
-The demo covers the catalog and sourcing. Reply naturally to greetings without calling a tool.`;
+If a buyer wants to add a bundle or check out, direct them to open its card, add the offer to their preview cart, and select Checkout from the cart. Explain that checkout is a demo. Never claim to have added anything on their behalf. Reply naturally to greetings without calling a tool.`;
 
 function createMcpClient() {
   const url = new URL(process.env.FLEEK_MCP_URL || "http://127.0.0.1:3011/mcp");

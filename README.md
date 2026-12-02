@@ -22,7 +22,7 @@ npm run dev -- --port 3011
 
 Images in `public/catalog` are illustrative photos generated with the built-in image tool, then compressed as WebP. Each product family shares one illustration. The inputs specified overhead wholesale seller photos of small groups of vintage garments on a neutral floor, with separate groups for outerwear, denim and workwear, tops and knits, and dresses, accessories and mixed lots. The app serves the photos as static files. Supabase stores their paths in the catalog.
 
-The local cart is a browser-session preview. Demo offers and stock are fictional. Original captured listings are separate from the demo catalog.
+The local cart is a browser-session preview. Select a card to open its exact offer, add the bundle from the product page, and choose Checkout in the cart. The mock checkout rechecks offer quantities and prices against the catalog and shows a GBP subtotal. The preview uses synthetic stock and involves no payment or order.
 
 ## Supabase
 
@@ -48,6 +48,8 @@ Select the Fleek logo at the bottom center to expand the input, then press Enter
 The Next.js chat route uses the OpenAI Responses API and calls the read-only MCP tools `search_bundles` and `get_bundle_details`. Supabase checks quantity, stock, price, grade, and destination on the same offer. The header search uses the indexed keyword catalog.
 
 Set `OPENAI_API_KEY` and a random `FLEEK_MCP_TOKEN` in `.env.local`. The chat uses the storefront's local `/mcp` route at `http://127.0.0.1:3011/mcp` by default. Set `FLEEK_MCP_URL` to use a different port or an Alpic HTTPS endpoint. The MCP server and storefront need the same bearer token. For a standalone server, `npm run start:mcp` serves `/mcp` on port `3012` and binds to loopback unless `FLEEK_MCP_HOST` is set.
+
+MCP clients can use `add_to_cart` to set the quantity of an exact offer and return a cart snapshot. Pass that snapshot to `checkout` to get a link to the mock storefront checkout. The snapshot contains only listing IDs, offer IDs, and quantities. For hosted MCP servers, set `FLEEK_STOREFRONT_URL` to the storefront’s HTTPS origin.
 
 ### Semantic index
 

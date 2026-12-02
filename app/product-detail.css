@@ -119,6 +119,7 @@
 .pdp-cart-button:hover { background: #f2cf79; }
 .pdp-cart-notice { margin: 5px 0 0; font-size: 13px; }
 .pdp-cart-notice:empty { display: none; }
+.pdp-cart-view { display: inline-flex; min-height: 44px; align-items: center; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .pdp-facts { margin: 32px 0 0; font-size: 14px; }
 .pdp-facts > div { display: flex; justify-content: space-between; align-items: center; gap: 15px; min-height: 41px; border-bottom: 1px solid #ddd; }
 .pdp-facts dd { margin: 0; text-align: right; font-weight: 600; }

@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ChevronDown, CircleCheck, Download, Play, ShoppingCart } from "lucide-react";
+import { maxBundlesPerLine, maxCartLines } from "../mcp/cart-input";
 import type { CatalogLot } from "./catalog-types";
 import type { FleekLot } from "./fleek-data";
 import { readPreviewCart, writePreviewCart } from "./preview-cart";
 import "./product-detail.css";
 
+const addedToCart = "Added to your preview cart.";
 const appDownload = "https://qr.io/r/QkerCz";
 const countries = new Intl.DisplayNames("en-GB", { type: "region" });
 
@@ -77,14 +79,22 @@ export function ProductDetail({ lot, initialOfferId }: { lot: FleekLot | Catalog
       const key = offer ? `${lot.id}/${offer.id}` : lot.id;
       const saved = cart[key];
       const bundles = (typeof saved === "number" ? saved : saved?.bundles ?? 0) + 1;
+      if (!saved && Object.keys(cart).length >= maxCartLines) {
+        setCartNotice(`Your preview cart can hold up to ${maxCartLines} different offers.`);
+        return;
+      }
       if (offer && bundles > offer.stock) {
         setCartNotice("You’ve added all the available bundles for this size.");
+        return;
+      }
+      if (bundles > maxBundlesPerLine) {
+        setCartNotice(`Your preview cart can hold up to ${maxBundlesPerLine} bundles per offer.`);
         return;
       }
 
       cart[key] = { bundles, lotId: lot.id, title: lot.title, image: lot.image, pieces: quantity };
       writePreviewCart(cart);
-      setCartNotice("Added to your preview cart.");
+      setCartNotice(addedToCart);
     } catch {
       setCartNotice("Unable to save this bundle to your preview cart. Please try again.");
     }
@@ -178,6 +188,7 @@ export function ProductDetail({ lot, initialOfferId }: { lot: FleekLot | Catalog
             <ShoppingCart size={21} aria-hidden="true" /> {outOfStock ? "Sold out" : demo ? "Add to preview cart" : "Add to cart"}
           </button>
           <p className="pdp-cart-notice" role="status">{cartNotice}</p>
+          {cartNotice === addedToCart && <Link className="pdp-cart-view" href="/cart">View cart</Link>}
 
           <dl className="pdp-facts">
             {lot.department && <div><dt>Department</dt><dd>{lot.department}</dd></div>}

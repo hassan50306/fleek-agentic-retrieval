@@ -24,8 +24,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const [{ id }, { offer }] = await Promise.all([params, searchParams]);
   const lot = await getLot(id);
   if (!lot) notFound();
-  const selectedOfferId = typeof offer === "string" && "provenance" in lot && lot.status === "active"
-    ? lot.variants.find((variant) => variant.id === offer && variant.stock > 0)?.id
+  const selectedOfferId = typeof offer === "string" && "provenance" in lot
+    ? lot.variants.find((variant) => variant.id === offer)?.id
     : undefined;
 
   return <ProductDetail key={selectedOfferId ?? lot.id} lot={lot} initialOfferId={selectedOfferId} />;

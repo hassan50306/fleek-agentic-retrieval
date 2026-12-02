@@ -17,6 +17,7 @@ a { color: inherit; }
 .icon-button { display: inline-grid; place-items: center; flex: 0 0 auto; min-width: 33px; min-height: 34px; padding: 2px; border: 0; background: none; text-decoration: none; }
 
 .market-header { position: relative; z-index: 4; background: #fff; box-shadow: 0 2px 6px #0005; }
+body:has(.fleek-home) .market-header { position: sticky; top: 0; }
 .market-promo { display: flex; justify-content: center; align-items: center; gap: 8px; height: 60px; padding: 0 16px; background: #f7f7f7; border-bottom: 1px solid #dadada; color: #000; font-size: 16px; font-weight: 500; }
 .market-promo a { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .market-promo img { width: 18px; height: 18px; object-fit: contain; }
@@ -127,15 +128,24 @@ a { color: inherit; }
 .preview-cart-empty { display: grid; justify-items: center; align-content: center; gap: 14px; min-height: 300px; }
 .preview-cart-empty a { padding: 8px 16px; background: var(--fleek-gold); border-radius: 5px; text-decoration: none; font-weight: 700; }
 
-.market-footer { padding: 38px 48px 22px; border-top: 1px solid #e3e3e3; background: #f8f8f8; }
-.footer-columns, .footer-bottom { display: flex; gap: 22px; justify-content: space-between; max-width: 1248px; margin: 0 auto; }
-.footer-columns section { display: flex; flex-direction: column; gap: 7px; }
-.footer-columns h2 { margin-bottom: 4px; font-size: 15px; }
+.market-footer { padding-inline: 24px; border-top: 1px solid #ededed; background: #fff; }
+.footer-columns, .footer-bottom { max-width: 1488px; margin: 0 auto; }
+.footer-columns { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 40px; padding: 31px 30px 38px; }
+.footer-columns section { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.footer-columns h2, .footer-columns a { font-size: 16px; line-height: 1.25; }
+.footer-columns h2 { font-weight: 700; }
+.footer-columns a { font-weight: 500; }
 .footer-columns a, .footer-bottom a { text-decoration: none; }
 .footer-columns a:hover, .footer-bottom a:hover { text-decoration: underline; }
-.footer-bottom { align-items: center; border-top: 1px solid #ddd; margin-top: 30px; padding-top: 15px; }
-.footer-bottom img { width: auto; height: 35px; object-fit: contain; }
-.footer-bottom div { display: flex; gap: 12px; flex-wrap: wrap; }
+.footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 20px; border-top: 1px solid #e9e9e9; padding: 38px 56px 36px 64px; }
+.footer-identity, .footer-legal, .footer-socials { display: flex; align-items: center; }
+.footer-identity { gap: 16px; }
+.footer-legal, .footer-socials { gap: 10px; }
+.footer-logo { display: block; flex: 0 0 122px; line-height: 0; }
+.footer-logo img { width: 122px; height: 42px; object-fit: contain; }
+.footer-legal a { font-size: 14px; line-height: 1.2; }
+.footer-socials a { display: grid; place-items: center; width: 35px; height: 35px; }
+.footer-socials img { display: block; }
 
 @media (max-width: 1320px) {
   .market-results .search-body { grid-template-columns: 182px minmax(0,1fr); }
@@ -188,7 +198,17 @@ a { color: inherit; }
   .market-card-body { padding-top: 18px; }
   .market-card-rating { margin-top: 11px; }
   .market-card-prices { margin-top: 13px; }
-  .market-footer { padding: 26px 15px 16px; }
-  .footer-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 17px; }
-  .footer-bottom { flex-wrap: wrap; gap: 10px; }
+  .market-footer { padding-inline: 16px; }
+  .footer-columns { grid-template-columns: 24.87% 28.97% 24.62% 21.54%; gap: 0; margin-inline: -16px; padding: 31px 0 48px; }
+  .footer-columns h2, .footer-columns a { font-size: clamp(12px,4vw,16px); }
+  .footer-columns a { padding-right: 8px; overflow-wrap: anywhere; }
+  .footer-columns section { gap: 9px; }
+  .footer-bottom { flex-direction: column; justify-content: center; gap: 21px; padding: 25px 0 12px; }
+  .footer-identity { justify-content: center; gap: 16px; }
+  .footer-legal { gap: 9px; }
+  .footer-legal a:last-child { max-width: 62px; }
+}
+
+@media (max-width: 340px) {
+  .footer-identity { gap: 8px; }
 }

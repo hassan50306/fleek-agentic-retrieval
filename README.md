@@ -1,6 +1,6 @@
 # Fleek Agentic Retrieval
 
-A private, local UI prototype based on Fleek’s public marketplace as observed on December 2, 2026. It reproduces the visual layouts of the public home, jacket discovery, search and product-detail screens using Fleek’s public brand assets, fonts and a small catalog snapshot.
+A private, local UI prototype based on Fleek’s public marketplace as observed on December 2, 2026. It reproduces the visual layouts of the public homepage through its app-download section and footer, plus jacket discovery, search and product-detail screens using Fleek’s public brand assets, fonts and a small catalog snapshot.
 
 ## Run locally
 

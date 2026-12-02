@@ -1,0 +1,148 @@
+.fleek-home-womenswear {
+  --womenswear-gold: #f8c642;
+  position: relative;
+  overflow: hidden;
+  padding: 96px 0;
+  color: #fff;
+  background: #0f0f0f;
+}
+
+.fleek-home-womenswear::after {
+  position: absolute;
+  top: -120px;
+  right: -120px;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: rgb(248 198 66 / 6%);
+  pointer-events: none;
+  content: "";
+}
+
+.fleek-home-womenswear-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 64px;
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+.fleek-home-womenswear h2 {
+  margin: 0 0 24px;
+  color: var(--womenswear-gold);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.fleek-home-womenswear-audience {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: .15em;
+  color: #fff;
+  text-decoration: underline 4px var(--womenswear-gold);
+  text-underline-offset: 4px;
+  animation: fleek-womenswear-enter 250ms cubic-bezier(.16, 1, .3, 1) both;
+}
+
+@keyframes fleek-womenswear-enter {
+  from { transform: translateY(-.4em); }
+  to { transform: translateY(0); }
+}
+
+.fleek-home-womenswear-copy > p {
+  margin: 0 0 20px;
+  color: rgb(255 255 255 / 68%);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.fleek-home-womenswear-download {
+  display: inline-flex;
+  align-items: center;
+  padding: 13px 26px;
+  border-radius: 4px;
+  color: #0f0f0f;
+  background: var(--womenswear-gold);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: background-color .18s ease;
+  white-space: nowrap;
+}
+
+.fleek-home-womenswear-download:hover {
+  background: #e6b52f;
+}
+
+.fleek-home-womenswear-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fleek-home-womenswear-cards li {
+  padding: 16px;
+  border: 1px solid rgb(248 198 66 / 15%);
+  background: rgb(248 198 66 / 6%);
+}
+
+.fleek-home-womenswear-cards h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.fleek-home-womenswear-cards p {
+  margin: 0;
+  color: rgb(255 255 255 / 55%);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+@media (max-width: 1024px) {
+  .fleek-home-womenswear { padding-block: 56px; }
+
+  .fleek-home-womenswear-download {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+@media (min-width: 768px) {
+  .fleek-home-womenswear {
+    display: flex;
+    align-items: center;
+    min-height: 580px;
+  }
+
+  .fleek-home-womenswear-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 32px;
+    padding-inline: 20px;
+  }
+
+  .fleek-home-womenswear h2 { min-height: 145px; }
+  .fleek-home-womenswear-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fleek-home-womenswear-cards li { min-height: 165px; }
+}
+
+@media (width > 1024px) {
+  .fleek-home-womenswear h2 { font-size: clamp(40px, 5vw, 68px); }
+  .fleek-home-womenswear-copy > p { margin-bottom: 48px; }
+  .fleek-home-womenswear-cards li { padding: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fleek-home-womenswear-audience { animation: none; }
+}

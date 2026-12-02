@@ -107,6 +107,13 @@ const footerGroups = [
   ["Resources", [["New Reseller", `${base}/resources/new-reseller`], ["Full-Time Reseller", `${base}/resources/full-time-reseller`], ["Business", `${base}/resources/business`]]],
 ] as const;
 
+const footerSocials = [
+  ["Instagram", "https://www.instagram.com/joinfleek", "instagram.webp"],
+  ["Facebook", "https://www.facebook.com/joinfleek", "facebook.webp"],
+  ["TikTok", "https://www.tiktok.com/@joinfleek", "tiktok.webp"],
+  ["LinkedIn", "https://www.linkedin.com/company/joinfleek", "linkedin.svg"],
+] as const;
+
 export function FleekFooter() {
   return (
     <footer className="market-footer">
@@ -116,8 +123,23 @@ export function FleekFooter() {
         ))}
       </div>
       <div className="footer-bottom">
-        <Link href="/home" aria-label="Fleek home"><img src="/fleek/footer-logo.webp" width={118} height={42} alt="Fleek" /></Link>
-        <div><a href={`${base}/pages/terms`}>Terms</a><a href={`${base}/pages/privacy`}>Privacy</a><a href={`${base}/cookie-policy`}>Cookie policy</a></div>
+        <div className="footer-identity">
+          <Link className="footer-logo" href="/home" aria-label="Fleek home">
+            <img src="/fleek/footer-logo.webp" width={122} height={35} alt="Fleek" />
+          </Link>
+          <nav className="footer-legal" aria-label="Legal">
+            <a href={`${base}/pages/terms`}>Terms</a>
+            <a href={`${base}/pages/privacy`}>Privacy</a>
+            <a href={`${base}/cookie-policy`}>Cookie policy</a>
+          </nav>
+        </div>
+        <nav className="footer-socials" aria-label="Social media">
+          {footerSocials.map(([name, href, asset]) => (
+            <a href={href} key={name} aria-label={name}>
+              <img src={`/fleek/home-footer-${asset}`} width={35} height={35} alt="" />
+            </a>
+          ))}
+        </nav>
       </div>
     </footer>
   );

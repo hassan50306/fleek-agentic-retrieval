@@ -1,0 +1,372 @@
+.fleek-closing {
+  --closing-black: #0f0f0f;
+  --closing-cream: #f6f1e7;
+  --closing-gold: #f8c642;
+  --closing-orange: #f25c2a;
+  --closing-gray: #475467;
+  --closing-muted: #98a2b3;
+  color: var(--closing-black);
+}
+
+.fleek-closing-frame {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding-inline: 48px;
+}
+
+.fleek-closing-section {
+  padding-block: 96px;
+  background: #fff;
+}
+
+.fleek-closing h2 {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.fleek-closing .fleek-closing-eyebrow {
+  margin: 0 0 8px;
+  color: var(--closing-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.fleek-closing-compare-header {
+  max-width: 720px;
+  margin-bottom: 40px;
+}
+
+.fleek-closing-compare-header h2 {
+  margin-bottom: 12px;
+  font-size: 34px;
+  line-height: 1.15;
+}
+
+.fleek-closing-compare-header p:last-child {
+  color: var(--closing-gray);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.fleek-closing-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.fleek-closing-table caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fleek-closing-table th,
+.fleek-closing-table td {
+  padding: 20px;
+  border-bottom: 1px solid #00000014;
+  text-align: left;
+  vertical-align: top;
+  font-size: 15px;
+}
+
+.fleek-closing-table thead th {
+  padding-block: 18px;
+  border-bottom: 2px solid var(--closing-black);
+  color: var(--closing-gray);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.fleek-closing-table .fleek-closing-criteria { width: 18%; }
+
+.fleek-closing-table thead .fleek-closing-highlight {
+  width: 26%;
+  background: var(--closing-black);
+  color: var(--closing-gold);
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.fleek-closing-table tbody th { font-size: 16px; }
+.fleek-closing-table td { color: var(--closing-gray); font-weight: 500; }
+
+.fleek-closing-table td.fleek-closing-highlight {
+  border-inline: 1px solid #00000014;
+  background: var(--closing-cream);
+  color: var(--closing-black);
+  font-weight: 700;
+}
+
+.fleek-closing-table tbody tr:last-child td.fleek-closing-highlight {
+  border-bottom: 3px solid var(--closing-gold);
+}
+
+.fleek-closing-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.fleek-closing-result svg {
+  flex: 0 0 18px;
+  margin-top: 2px;
+}
+
+.fleek-closing-yes {
+  padding: 2px;
+  background: var(--closing-orange);
+  color: #fff;
+}
+
+.fleek-closing-no { color: var(--closing-muted); }
+
+.fleek-closing-compare-action {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+.fleek-home .fleek-closing .fleek-closing-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 13px 26px;
+  border-radius: 4px;
+  background: var(--closing-black);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background .18s ease;
+}
+
+.fleek-home .fleek-closing .fleek-closing-download:hover { background: #1f1f1f; }
+
+.fleek-closing-download:focus-visible {
+  outline: 3px solid var(--closing-gold);
+  outline-offset: 2px;
+}
+
+.fleek-closing-steps { background: var(--closing-cream); }
+
+.fleek-closing-step-grid,
+.fleek-closing-review-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 48px 0 0;
+  padding: 0;
+}
+
+.fleek-closing-step-grid {
+  gap: 48px;
+  list-style: none;
+}
+
+.fleek-closing-step-grid li {
+  padding: 48px;
+  border: 1px solid #00000014;
+  background: #fff;
+}
+
+.fleek-closing-step-grid li:hover { border-color: #f8c642b3; }
+
+.fleek-closing-step-number {
+  margin-bottom: 16px;
+  color: var(--closing-orange);
+  font-size: 68px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.fleek-closing-step-grid h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.fleek-closing-step-grid p {
+  color: var(--closing-gray);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.fleek-closing-review-grid { gap: 24px; }
+
+.fleek-closing-review-grid figure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin: 0;
+  padding: 48px;
+  border: 1px solid #eaecf0;
+}
+
+.fleek-closing-stars {
+  margin-bottom: 16px;
+  color: var(--closing-gold);
+  font-size: 15px;
+  letter-spacing: 2px;
+}
+
+.fleek-closing-review-grid blockquote {
+  margin: 0 0 24px;
+  color: var(--closing-gray);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.fleek-closing-review-grid figcaption {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.fleek-closing-avatar {
+  display: grid;
+  flex: 0 0 40px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--closing-black);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.fleek-closing-avatar-blue { background: #0d2bff; }
+.fleek-closing-avatar-gray { background: #e8e8e8; color: var(--closing-black); }
+
+.fleek-closing-review-grid strong { font-size: 14px; }
+.fleek-closing-review-grid figcaption p { color: var(--closing-muted); font-size: 11px; }
+
+.fleek-closing-app { text-align: center; }
+
+.fleek-closing-app h2 {
+  margin-bottom: 48px;
+  font-size: clamp(44px, 6.5vw, 84px);
+  line-height: .95;
+  text-transform: uppercase;
+}
+
+.fleek-closing-app h2 span {
+  text-decoration: underline var(--closing-gold) 4px;
+  text-underline-offset: 6px;
+}
+
+.fleek-closing-stores {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.fleek-home .fleek-closing-stores .fleek-closing-download {
+  padding: 12px 28px 12px 20px;
+  text-align: left;
+}
+
+.fleek-closing-stores img {
+  display: block;
+  flex: 0 0 28px;
+  filter: brightness(0) invert(1);
+}
+
+.fleek-closing-stores small,
+.fleek-closing-stores strong {
+  display: block;
+  line-height: 1.2;
+}
+
+.fleek-closing-stores small { color: #ffffffd9; font-size: 11px; font-weight: 400; }
+.fleek-closing-stores strong { font-size: 20px; }
+
+@media (max-width: 1024px) {
+  .fleek-closing-table th,
+  .fleek-closing-table td { padding: 16px 12px; font-size: 14px; }
+}
+
+@media (max-width: 767px) {
+  .fleek-closing-frame { padding-inline: 16px; }
+  .fleek-closing-section { padding-block: 56px; }
+  .fleek-closing h2 { font-size: 22px; }
+  .fleek-closing-compare-header { margin-bottom: 24px; }
+  .fleek-closing-compare-header h2 { font-size: 26px; }
+  .fleek-closing-compare-header p:last-child { font-size: 15px; }
+
+  .fleek-closing-table,
+  .fleek-closing-table tbody,
+  .fleek-closing-table tr,
+  .fleek-closing-table th,
+  .fleek-closing-table td { display: block; width: 100%; }
+
+  .fleek-closing-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .fleek-closing-table tbody tr {
+    margin-bottom: 10px;
+    padding: 14px 16px;
+    border-left: 3px solid var(--closing-gold);
+    background: var(--closing-cream);
+  }
+
+  .fleek-closing-table tbody th,
+  .fleek-closing-table tbody td { padding: 0; border: 0; }
+
+  .fleek-closing-table tbody th {
+    margin-bottom: 6px;
+    color: var(--closing-muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .fleek-closing-table tbody td.fleek-closing-highlight {
+    margin-bottom: 8px;
+    border: 0;
+    background: none;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .fleek-closing-table td[data-label] { font-size: 13px; line-height: 1.5; }
+  .fleek-closing-table td[data-label] .fleek-closing-result { display: inline; }
+  .fleek-closing-table td[data-label] svg { display: none; }
+
+  .fleek-closing-table td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--closing-black);
+    font-weight: 600;
+  }
+
+  .fleek-closing-compare-action { margin-top: 24px; }
+
+  .fleek-home .fleek-closing-compare-action .fleek-closing-download,
+  .fleek-home .fleek-closing-stores .fleek-closing-download { width: 100%; }
+
+  .fleek-closing-step-grid,
+  .fleek-closing-review-grid { grid-template-columns: 1fr; gap: 24px; }
+
+  .fleek-closing-step-number { font-size: 48px; }
+  .fleek-closing-app h2 { font-size: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fleek-home .fleek-closing .fleek-closing-download { transition: none; }
+}

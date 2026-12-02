@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { useRef } from "react";
+import { FleekHomeClosing } from "./home-closing";
+import { FleekHomeMerchandising } from "./home-merchandising";
+import { FleekHomeWomenswear } from "./home-womenswear";
 import "./home-view.css";
 
 const downloadUrl = "https://qr.io/r/QkerCz";
@@ -140,6 +143,9 @@ export function FleekHome() {
         <ShopTiles title="Popular brands" items={brands} />
         <ShopTiles title="Shop by category" items={categories} />
       </div>
+      <FleekHomeWomenswear />
+      <FleekHomeMerchandising />
+      <FleekHomeClosing />
     </div>
   );
 }

@@ -5,13 +5,11 @@ import { getCatalogLot } from "../../catalog-store";
 import { listings } from "../../fleek-data";
 import { ProductDetail } from "../../product-detail";
 
+export const dynamic = "force-dynamic";
+
 type Props = { params: Promise<{ id: string }> };
 
 const getLot = cache(async (id: string) => listings.find((item) => item.id === id) ?? getCatalogLot(id));
-
-export function generateStaticParams() {
-  return listings.map(({ id }) => ({ id }));
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { FleekFooter, FleekHeader } from "./chrome";
+import { FleekAssistant } from "./assistant/fleek-assistant";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <FleekHeader />
         <main id="main">{children}</main>
         <FleekFooter />
+        <FleekAssistant />
       </body>
     </html>
   );

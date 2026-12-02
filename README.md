@@ -38,7 +38,20 @@ supabase link --project-ref <project-ref>
 supabase db push --include-seed
 ```
 
-Leaving both variables empty uses the bundled catalog and needs no service credentials. With both set, the server queries Supabase directly. Search returns compact cards in 24-listing pages and fetches a full listing only for its detail page. The migration adds an index for keyword search. Hosted pages use the same seed data and static images; generated embeddings are a separate next step.
+Leaving both variables empty uses the bundled catalog and needs no service credentials. With both set, the server queries Supabase directly. Search returns compact cards in 24-listing pages and fetches a full listing only for its detail page. The migration adds an index for keyword search. Hosted pages use the same seed data and static images.
+
+
+## Fleek assistant
+
+Select the Fleek logo at the bottom center to expand the input, then press Enter to open the chat and send your request. Try asking for 30 black leather biker jackets, Grade A only, under £18 per piece, shipped to the UK. You can refine the brief in the same chat or open a card to see the exact offer.
+
+The Next.js chat route uses the OpenAI Responses API and calls the read-only MCP tools `search_bundles` and `get_bundle_details`. Supabase checks quantity, stock, price, grade, and destination on the same offer. The header search uses the indexed keyword catalog.
+
+Set `OPENAI_API_KEY` and a random `FLEEK_MCP_TOKEN` in `.env.local`. The chat uses the storefront's local `/mcp` route at `http://127.0.0.1:3011/mcp` by default. Set `FLEEK_MCP_URL` to use a different port or an Alpic HTTPS endpoint. The MCP server and storefront need the same bearer token. For a standalone server, `npm run start:mcp` serves `/mcp` on port `3012` and binds to loopback unless `FLEEK_MCP_HOST` is set.
+
+### Semantic index
+
+Keep `FLEEK_EMBED_TOKEN` in Supabase function secrets and in the app's untracked environment only if using the embedding function. Apply the semantic-search migration, deploy `fleek-embed`, then run `node --env-file=.env.local scripts/seed-catalog-embeddings.mjs > /tmp/fleek-embeddings.sql`. Apply the generated SQL after the catalog seed. Regenerate vectors when listing search text changes.
 
 ## Public references
 

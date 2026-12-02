@@ -7,7 +7,10 @@ import { ProductDetail } from "../../product-detail";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ offer?: string | string[] }>;
+};
 
 const getLot = cache(async (id: string) => listings.find((item) => item.id === id) ?? getCatalogLot(id));
 
@@ -17,9 +20,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return lot ? { title: `${lot.title} | Fleek` } : {};
 }
 
-export default async function ProductPage({ params }: Props) {
-  const { id } = await params;
+export default async function ProductPage({ params, searchParams }: Props) {
+  const [{ id }, { offer }] = await Promise.all([params, searchParams]);
   const lot = await getLot(id);
   if (!lot) notFound();
-  return <ProductDetail lot={lot} />;
+  const selectedOfferId = typeof offer === "string" && "provenance" in lot && lot.status === "active"
+    ? lot.variants.find((variant) => variant.id === offer && variant.stock > 0)?.id
+    : undefined;
+
+  return <ProductDetail key={selectedOfferId ?? lot.id} lot={lot} initialOfferId={selectedOfferId} />;
 }

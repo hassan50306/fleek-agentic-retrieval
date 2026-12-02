@@ -1,0 +1,817 @@
+.fleek-assistant-launcher,
+.fleek-assistant {
+  --ask-offset: 24px;
+  --ask-gutter: max(var(--ask-offset), env(safe-area-inset-left), env(safe-area-inset-right));
+  --ask-ink: #161616;
+  --ask-muted: #414141;
+  --ask-line: #e4e4e4;
+  --ask-raised: #f4f4f4;
+  --ask-backdrop: rgb(0 0 0 / 16%);
+  --ask-shadow: 0 18px 56px rgb(0 0 0 / 13%), 0 3px 12px rgb(0 0 0 / 6%);
+  --ask-font: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --ask-ease: cubic-bezier(.22, 1, .36, 1);
+  --ask-launch-ease: cubic-bezier(.33, .25, .22, 1);
+  --ask-launch-time: 620ms;
+  --ask-flow: 380ms;
+  --ask-soft: 200ms;
+  color: var(--ask-ink);
+  font: 400 14px/1.5 var(--ask-font);
+}
+
+.fleek-assistant-launcher {
+  position: fixed;
+  inset-inline: var(--ask-gutter);
+  bottom: max(var(--ask-offset), env(safe-area-inset-bottom));
+  z-index: 20;
+  width: min(208px, calc(100% - 2 * var(--ask-gutter)));
+  margin-inline: auto;
+}
+
+.fleek-assistant-launcher-surface {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  padding: 5px;
+  border: 1px solid rgb(255 255 255 / 68%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 74%);
+  box-shadow: 0 7px 24px rgb(0 0 0 / 13%), 0 1px 3px rgb(0 0 0 / 5%);
+  backdrop-filter: blur(26px) saturate(1.15);
+}
+
+.fleek-assistant-launcher[data-expanded="true"] {
+  width: min(320px, calc(100% - 2 * var(--ask-gutter)));
+}
+
+.fleek-assistant-launcher[data-expanded="true"] .fleek-assistant-launcher-surface {
+  background: rgb(255 255 255 / 84%);
+}
+
+.fleek-assistant-launcher[data-chat-open="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fleek-assistant-launcher:focus-within .fleek-assistant-launcher-surface {
+  border-color: rgb(255 255 255 / 90%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fleek-assistant-launcher[data-expanded="false"]:hover {
+    width: min(218px, calc(100% - 2 * var(--ask-gutter)));
+  }
+}
+
+.fleek-assistant-trigger {
+  display: grid;
+  min-width: 0;
+  min-height: 44px;
+  flex: 0 0 100%;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.fleek-assistant-launcher[data-expanded="true"] .fleek-assistant-trigger {
+  flex-basis: 44px;
+}
+
+.fleek-assistant-trigger-mark {
+  justify-self: center;
+  width: 30px;
+  height: 30px;
+  /* Show the yellow emblem from Fleek's storefront wordmark. */
+  background: url("/fleek/logo.webp") -5px -7px / 123px auto no-repeat;
+}
+
+.fleek-assistant-trigger-label {
+  overflow: hidden;
+  padding-inline-end: 8px;
+  color: var(--ask-muted);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fleek-assistant-launcher[data-expanded="true"] .fleek-assistant-trigger-label {
+  padding-inline-end: 0;
+  opacity: 0;
+}
+
+.fleek-assistant-launcher-form {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.fleek-assistant-launcher[data-expanded="true"] .fleek-assistant-launcher-form {
+  opacity: 1;
+}
+
+.fleek-assistant-launcher-form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.fleek-assistant-launcher-form input::placeholder {
+  color: var(--ask-muted);
+}
+
+.fleek-assistant-launcher-submit {
+  background: rgb(22 22 22 / 7%);
+  color: var(--ask-ink);
+}
+
+.fleek-assistant-launcher-submit[data-ready="true"] {
+  background: var(--ask-ink);
+  color: #fff;
+}
+
+.fleek-assistant-launcher-submit:hover {
+  background: rgb(22 22 22 / 13%);
+}
+
+.fleek-assistant-launcher-submit[data-ready="true"]:hover {
+  background: #333;
+}
+
+.fleek-assistant-logo {
+  display: block;
+  height: auto;
+}
+
+.fleek-assistant {
+  position: fixed;
+  inset: auto var(--ask-gutter) max(var(--ask-offset), env(safe-area-inset-bottom));
+  z-index: 20;
+  width: min(550px, calc(100% - 2 * var(--ask-gutter)));
+  height: min(632px, 85dvh, calc(100dvh - 2 * var(--ask-offset)));
+  max-width: none;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.fleek-assistant[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.fleek-assistant::backdrop {
+  background: var(--ask-backdrop);
+}
+
+body:has(.fleek-assistant:modal) {
+  overflow: hidden;
+}
+
+.fleek-assistant-surface {
+  display: grid;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  border: 1px solid var(--ask-line);
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: var(--ask-shadow);
+}
+
+.fleek-assistant-header {
+  display: flex;
+  align-items: center;
+  min-height: 58px;
+  padding: 6px 9px 6px 21px;
+}
+
+.fleek-assistant-close,
+.fleek-assistant-composer button,
+.fleek-assistant-launcher-submit {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+}
+
+.fleek-assistant-close {
+  margin-inline-start: auto;
+  background: transparent;
+  color: var(--ask-muted);
+}
+
+.fleek-assistant-close:hover {
+  background: var(--ask-raised);
+  color: var(--ask-ink);
+}
+
+.fleek-assistant-trigger:focus-visible,
+.fleek-assistant-launcher-submit:focus-visible,
+:where(.fleek-assistant) :focus-visible {
+  outline: 2px solid var(--ask-ink);
+  outline-offset: 3px;
+}
+
+.fleek-assistant-launcher-submit:focus-visible {
+  outline-offset: -3px;
+}
+
+.fleek-assistant-transcript {
+  min-height: 0;
+  padding: 8px 18px 17px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.fleek-assistant-transcript:focus-visible {
+  outline-offset: -4px;
+}
+
+.fleek-assistant-welcome {
+  display: grid;
+  min-height: 100%;
+  grid-template-rows: minmax(125px, 1fr) auto;
+  gap: 16px;
+  text-align: center;
+}
+
+.fleek-assistant-welcome-intro {
+  align-self: center;
+  padding: 10px 5px;
+}
+
+.fleek-assistant-welcome h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.fleek-assistant-welcome p {
+  max-width: 31ch;
+  margin-inline: auto;
+  color: var(--ask-muted);
+  text-wrap: pretty;
+}
+
+.fleek-assistant-welcome ul,
+.fleek-assistant-messages,
+.fleek-assistant-bundles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fleek-assistant-welcome ul {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+}
+
+.fleek-assistant-welcome button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 9px 15px;
+  border: 1px solid var(--ask-line);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.fleek-assistant-welcome button:hover {
+  border-color: #d5d5d5;
+  background: var(--ask-raised);
+}
+
+.fleek-assistant-messages {
+  display: grid;
+  gap: 17px;
+}
+
+.fleek-assistant-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fleek-assistant-message-text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.fleek-assistant-message-user {
+  justify-self: end;
+  max-width: 88%;
+  padding: 10px 14px;
+  border-radius: 19px;
+  background: var(--ask-raised);
+}
+
+.fleek-assistant-message-assistant:has(> .fleek-assistant-bundle-carousel) {
+  display: grid;
+  gap: 12px;
+}
+
+.fleek-assistant-bundle-carousel {
+  --ask-bundle-column: 100%;
+  --ask-bundle-gap: 12px;
+  --ask-bundle-image-center: 37.5cqw;
+  position: relative;
+  container-type: inline-size;
+  min-width: 0;
+  background: transparent;
+}
+
+.fleek-assistant-bundle-carousel[data-columns="2"] {
+  --ask-bundle-column: calc((100% - var(--ask-bundle-gap)) / 2);
+  --ask-bundle-image-center: calc((100cqw - var(--ask-bundle-gap)) * .1875);
+}
+
+.fleek-assistant-bundle-window {
+  min-width: 0;
+  overflow: hidden;
+  overflow: clip;
+}
+
+.fleek-assistant-bundle-carousel[data-single="true"] .fleek-assistant-bundle-window {
+  max-inline-size: 260px;
+}
+
+.fleek-assistant-bundles {
+  display: grid;
+  min-width: 0;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--ask-bundle-column);
+  gap: var(--ask-bundle-gap);
+  transform: translateX(calc(var(--ask-bundle-index) * (var(--ask-bundle-column) + var(--ask-bundle-gap))));
+}
+
+.fleek-assistant-bundle {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.fleek-assistant-bundle-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.fleek-assistant-bundle-info {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  padding-block-start: 8px;
+}
+
+.fleek-assistant-bundle-title {
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.fleek-assistant-bundle-facts {
+  color: var(--ask-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.fleek-assistant-bundle-pricing {
+  margin: 4px 0 2px;
+  font-size: 13px;
+}
+
+.fleek-assistant-bundle-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  align-self: start;
+  gap: 5px;
+  margin-top: auto;
+  color: var(--ask-ink);
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.fleek-assistant-bundle-link:hover {
+  text-decoration: underline;
+}
+
+.fleek-assistant-bundle-link:focus-visible {
+  outline-offset: -2px;
+}
+
+.fleek-assistant-bundle-nav {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--ask-bundle-image-center);
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(20 20 20 / 52%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 32%), 0 1px 4px rgb(0 0 0 / 18%);
+  color: #fff;
+  transform: translateY(-50%);
+}
+
+.fleek-assistant-bundle-prev {
+  inset-inline-start: 8px;
+}
+
+.fleek-assistant-bundle-next {
+  inset-inline-end: 8px;
+}
+
+.fleek-assistant-bundle-nav[aria-disabled="false"]:hover {
+  background: rgb(20 20 20 / 72%);
+}
+
+.fleek-assistant-bundle-nav:focus-visible {
+  outline-color: #fff;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 2px #161616;
+}
+
+.fleek-assistant-bundle-nav[aria-disabled="true"] {
+  background: rgb(20 20 20 / 35%);
+  cursor: default;
+}
+
+.fleek-assistant-error {
+  margin-top: 8px;
+  padding: 11px 12px;
+  border: 1px solid #e8c4c2;
+  border-radius: 14px;
+  background: #fff6f5;
+  color: #722b28;
+  font-size: 13px;
+}
+
+.fleek-assistant-error button {
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.fleek-assistant-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 19px 13px;
+  color: var(--ask-muted);
+  font-size: 12px;
+}
+
+.fleek-assistant-progress::before {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.fleek-assistant-composer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+  min-height: 64px;
+  padding: 8px 8px 8px 20px;
+  border: 1px solid var(--ask-line);
+  border-radius: 32px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 10%), 0 1px 3px rgb(0 0 0 / 5%);
+}
+
+.fleek-assistant-composer:focus-within {
+  border-color: #a2a2a2;
+}
+
+.fleek-assistant-composer textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 112px;
+  margin: 0;
+  padding: 11px 4px;
+  resize: none;
+  field-sizing: content;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.fleek-assistant-composer textarea::placeholder {
+  color: var(--ask-muted);
+}
+
+.fleek-assistant-composer button {
+  background: var(--ask-ink);
+  color: #fff;
+}
+
+.fleek-assistant-composer button:hover:not(:disabled) {
+  background: #333;
+}
+
+.fleek-assistant-composer button:disabled {
+  background: #eaeaea;
+  color: var(--ask-muted);
+  cursor: default;
+}
+
+.fleek-assistant-offscreen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fleek-assistant-launcher {
+    transition:
+      width var(--ask-launch-time) var(--ask-launch-ease),
+      opacity var(--ask-soft) ease;
+  }
+
+  .fleek-assistant-launcher-surface {
+    transition:
+      background-color var(--ask-soft) ease,
+      border-color var(--ask-soft) ease;
+  }
+
+  .fleek-assistant-trigger {
+    transition: flex-basis var(--ask-launch-time) var(--ask-launch-ease), transform 140ms var(--ask-ease);
+  }
+
+  .fleek-assistant-trigger-label {
+    transition: opacity 160ms ease;
+  }
+
+  .fleek-assistant-launcher-form {
+    transform: translateX(8px);
+    transition:
+      transform var(--ask-launch-time) var(--ask-launch-ease),
+      opacity 260ms ease;
+  }
+
+  .fleek-assistant-launcher[data-expanded="true"] .fleek-assistant-launcher-form {
+    transform: translateX(0);
+    transition-delay: 0ms, 100ms;
+  }
+
+  .fleek-assistant {
+    transition: display var(--ask-flow) allow-discrete, overlay var(--ask-flow) allow-discrete;
+  }
+
+  .fleek-assistant::backdrop {
+    background-color: rgb(0 0 0 / 0%);
+    transition:
+      background-color var(--ask-flow) ease,
+      display var(--ask-flow) allow-discrete,
+      overlay var(--ask-flow) allow-discrete;
+  }
+
+  .fleek-assistant[open]::backdrop {
+    background-color: var(--ask-backdrop);
+  }
+
+  .fleek-assistant-surface,
+  .fleek-assistant-composer {
+    opacity: 0;
+    transform: translateY(14px) scale(.985);
+    transform-origin: bottom center;
+    transition: opacity var(--ask-soft) ease, transform var(--ask-flow) var(--ask-ease);
+  }
+
+  .fleek-assistant-composer {
+    transform: translateY(7px);
+    transition:
+      opacity var(--ask-soft) ease,
+      transform var(--ask-flow) var(--ask-ease),
+      border-color var(--ask-soft) ease;
+  }
+
+  .fleek-assistant[open] .fleek-assistant-surface,
+  .fleek-assistant[open] .fleek-assistant-composer {
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    .fleek-assistant[open] .fleek-assistant-surface {
+      opacity: 0;
+      transform: translateY(14px) scale(.985);
+    }
+
+    .fleek-assistant[open] .fleek-assistant-composer {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+
+    .fleek-assistant[open]::backdrop {
+      background-color: rgb(0 0 0 / 0%);
+    }
+  }
+
+  .fleek-assistant-launcher-submit,
+  .fleek-assistant-welcome button,
+  .fleek-assistant-close,
+  .fleek-assistant-composer button {
+    transition: background-color 160ms ease, color 160ms ease, transform 140ms var(--ask-ease);
+  }
+
+  .fleek-assistant-trigger:active,
+  .fleek-assistant-launcher-submit:active,
+  .fleek-assistant-welcome button:active,
+  .fleek-assistant-close:active,
+  .fleek-assistant-composer button:not(:disabled):active {
+    transform: scale(.96);
+  }
+
+  .fleek-assistant-welcome-intro,
+  .fleek-assistant-welcome li,
+  .fleek-assistant-message-user,
+  .fleek-assistant-message-assistant > .fleek-assistant-message-text,
+  .fleek-assistant-bundle,
+  .fleek-assistant-progress,
+  .fleek-assistant-error {
+    animation: fleek-assistant-content-in 260ms var(--ask-ease) both;
+  }
+
+  .fleek-assistant-welcome li:nth-child(2) {
+    animation-delay: 30ms;
+  }
+
+  .fleek-assistant-welcome li:nth-child(3) {
+    animation-delay: 60ms;
+  }
+
+  .fleek-assistant-progress::before {
+    animation: fleek-assistant-progress-pulse 1.3s ease-in-out infinite alternate;
+  }
+
+  .fleek-assistant-bundle-link svg {
+    transition: transform 160ms var(--ask-ease);
+  }
+
+  .fleek-assistant-bundles {
+    transition: transform var(--ask-flow) var(--ask-ease);
+  }
+
+  .fleek-assistant-bundle-link:hover svg {
+    transform: translateX(3px);
+  }
+
+  @keyframes fleek-assistant-content-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes fleek-assistant-progress-pulse {
+    from { opacity: .35; }
+    to { opacity: 1; }
+  }
+}
+
+@media (max-width: 640px) {
+  .fleek-assistant-launcher {
+    --ask-offset: 14px;
+    bottom: max(var(--ask-offset), env(safe-area-inset-bottom), calc(var(--ask-keyboard-inset, 0px) + 8px));
+  }
+
+  .fleek-assistant {
+    inset: auto 0 var(--ask-keyboard-inset, 0px);
+    width: 100%;
+    height: min(670px, 90dvh, calc(100dvh - var(--ask-keyboard-inset, 0px)));
+    overflow: hidden;
+    border: 1px solid var(--ask-line);
+    border-inline: 0;
+    border-bottom: 0;
+    border-radius: 26px 26px 0 0;
+    background: #fff;
+  }
+
+  .fleek-assistant[open] {
+    gap: 0;
+  }
+
+  .fleek-assistant-surface {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .fleek-assistant-composer-area {
+    padding: 0 12px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .fleek-assistant-composer {
+    padding-inline-start: 16px;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 5%);
+  }
+
+  .fleek-assistant-launcher-form {
+    gap: 4px;
+  }
+
+  .fleek-assistant-launcher-form input {
+    padding-inline: 0;
+  }
+
+  .fleek-assistant-launcher-form input,
+  .fleek-assistant-composer textarea {
+    font-size: 16px;
+  }
+
+  .fleek-assistant-launcher-form input::placeholder {
+    font-size: clamp(12.5px, 3.9vw, 15px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .fleek-assistant-launcher-surface,
+  .fleek-assistant-launcher[data-expanded="true"] .fleek-assistant-launcher-surface {
+    background: #fff;
+  }
+}
+
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .fleek-assistant {
+    transform: translateY(100%);
+    transition:
+      transform 280ms cubic-bezier(.32, .72, 0, 1),
+      display 280ms allow-discrete,
+      overlay 280ms allow-discrete;
+  }
+
+  .fleek-assistant[open] {
+    transform: none;
+  }
+
+  .fleek-assistant .fleek-assistant-surface,
+  .fleek-assistant .fleek-assistant-composer {
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    .fleek-assistant[open] {
+      transform: translateY(100%);
+    }
+
+    .fleek-assistant[open] .fleek-assistant-surface,
+    .fleek-assistant[open] .fleek-assistant-composer {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

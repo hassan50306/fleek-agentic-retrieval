@@ -35,7 +35,7 @@ function Composition({ lot }: { lot: CatalogLot }) {
   );
 }
 
-export function ProductDetail({ lot }: { lot: FleekLot | CatalogLot }) {
+export function ProductDetail({ lot, initialOfferId }: { lot: FleekLot | CatalogLot; initialOfferId?: string }) {
   const demo = "provenance" in lot ? lot : null;
   const original = "provenance" in lot ? null : lot;
   const category = demo?.category ?? "Jacket";
@@ -46,7 +46,7 @@ export function ProductDetail({ lot }: { lot: FleekLot | CatalogLot }) {
     ...(lot.images ?? []).filter((image) => image !== original?.poster),
   ])];
   const [activeAsset, setActiveAsset] = useState(original?.video ? "video" : photos[0]);
-  const [offerId, setOfferId] = useState(() => demo?.variants.find((variant) => variant.stock > 0)?.id ?? demo?.variants[0]?.id);
+  const [offerId, setOfferId] = useState(() => initialOfferId ?? demo?.variants.find((variant) => variant.stock > 0)?.id ?? demo?.variants[0]?.id);
   const [cartNotice, setCartNotice] = useState("");
   const [gradeOpen, setGradeOpen] = useState(false);
   const originalUrl = original ? `https://www.joinfleek.com/products/${encodeURIComponent(lot.id)}` : "";

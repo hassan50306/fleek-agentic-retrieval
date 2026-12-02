@@ -517,77 +517,10 @@ body:has(.fleek-assistant:modal) {
   padding-block-end: max(18px, env(safe-area-inset-bottom));
 }
 
-.fleek-assistant-offer {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 16px;
-}
-
-.fleek-assistant-offer img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  border-radius: 12px;
-  object-fit: cover;
-}
-
-.fleek-assistant-offer-info {
-  display: grid;
-  justify-items: start;
-  gap: 7px;
-  color: var(--ask-ink);
-  overflow-wrap: anywhere;
-}
-
-.fleek-assistant-offer-info h2 {
-  font-size: 18px;
-  line-height: 1.25;
-}
-
-.fleek-assistant-offer-info p {
-  color: var(--ask-muted);
-  font-size: 13px;
-}
-
-.fleek-assistant-add-offer {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 7px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 24px;
-  background: var(--ask-ink);
-  color: #fff;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.fleek-assistant-add-offer:hover {
-  background: #333;
-}
-
-.fleek-assistant-offer-info a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  font-size: 13px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .fleek-assistant-cart-notice {
   margin-block-start: 10px;
   color: var(--ask-muted);
   font-size: 13px;
-}
-
-@media (max-width: 420px) {
-  .fleek-assistant-offer {
-    grid-template-columns: 1fr;
-  }
 }
 
 .fleek-assistant-error {

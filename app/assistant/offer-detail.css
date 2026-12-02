@@ -1,0 +1,243 @@
+.fleek-offer-detail {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+
+.fleek-offer-detail-overview {
+  display: grid;
+  grid-template-columns: minmax(112px, 36%) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.fleek-offer-detail-gallery {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+}
+
+.fleek-offer-detail-gallery > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #f4f4f5;
+}
+
+.fleek-offer-detail-gallery > figcaption {
+  color: #626264;
+  font-size: 11px;
+}
+
+.fleek-offer-detail-gallery-controls {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  place-items: center;
+  color: #626264;
+  font-size: 12px;
+}
+
+.fleek-offer-detail-gallery-controls > button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  color: #202022;
+  background: transparent;
+  cursor: pointer;
+}
+
+.fleek-offer-detail-gallery-controls > button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.fleek-offer-detail-buy,
+.fleek-offer-detail-about {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  min-width: 0;
+}
+
+.fleek-offer-detail-buy:only-child { grid-column: 1 / -1; }
+
+.fleek-offer-detail h2,
+.fleek-offer-detail h3,
+.fleek-offer-detail p,
+.fleek-offer-detail dl,
+.fleek-offer-detail dd {
+  margin: 0;
+}
+
+.fleek-offer-detail h2 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.fleek-offer-detail h3 {
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.fleek-offer-detail p,
+.fleek-offer-detail dd {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.fleek-offer-detail p.fleek-offer-detail-meta,
+.fleek-offer-detail-price > p,
+.fleek-offer-detail-size,
+.fleek-offer-detail-facts dt {
+  color: #626264;
+  font-size: 12px;
+}
+
+.fleek-offer-detail-meta:empty { display: none; }
+.fleek-offer-detail h2 + .fleek-offer-detail-meta { margin-top: 3px; }
+
+.fleek-offer-detail-price strong {
+  color: #202022;
+  font-size: 20px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.fleek-offer-detail-size {
+  display: grid;
+  gap: 3px;
+}
+
+.fleek-offer-detail-size > select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #dddde0;
+  border-radius: 8px;
+  color: #202022;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+
+.fleek-offer-detail-add,
+.fleek-offer-detail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.fleek-offer-detail-add {
+  justify-content: center;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 22px;
+  color: #fff;
+  background: #202022;
+  cursor: pointer;
+}
+
+.fleek-offer-detail-add:disabled {
+  color: #626264;
+  background: #ededf0;
+  cursor: default;
+}
+
+.fleek-offer-detail-link {
+  justify-self: start;
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.fleek-offer-detail :is(button, select, a, summary):focus-visible {
+  outline: 2px solid #55555a;
+  outline-offset: 2px;
+}
+
+.fleek-offer-detail-about {
+  padding-top: 13px;
+  border-top: 1px solid #e8e8eb;
+}
+
+.fleek-offer-detail-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.fleek-offer-detail-facts dd { font-weight: 550; }
+
+.fleek-offer-detail-disclosure {
+  border-top: 1px solid #e8e8eb;
+}
+
+.fleek-offer-detail-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+
+.fleek-offer-detail-disclosure > summary::-webkit-details-marker { display: none; }
+.fleek-offer-detail-disclosure[open] > summary > svg { transform: rotate(180deg); }
+
+.fleek-offer-detail-disclosure-body,
+.fleek-offer-detail-disclosure-body ul {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.fleek-offer-detail-disclosure-body { padding-bottom: 12px; }
+
+.fleek-offer-detail-disclosure-body ul {
+  margin: 0;
+  padding-inline-start: 17px;
+  list-style: disc;
+}
+
+.fleek-offer-detail-skeleton {
+  display: grid;
+  gap: 8px;
+  padding-top: 13px;
+  border-top: 1px solid #e8e8eb;
+}
+
+.fleek-offer-detail-skeleton span {
+  width: 100%;
+  height: 10px;
+  border-radius: 6px;
+  background: #ededf0;
+}
+
+.fleek-offer-detail-skeleton span:first-child { width: 30%; }
+.fleek-offer-detail-skeleton span:last-child { width: 66%; }
+
+@container (max-width: 370px) {
+  .fleek-offer-detail-overview { grid-template-columns: minmax(0, 1fr); }
+  .fleek-offer-detail-gallery { width: min(100%, 190px); }
+  .fleek-offer-detail-gallery > img { aspect-ratio: 4 / 3; }
+}

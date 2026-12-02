@@ -1,15 +1,15 @@
 "use client";
 
 import { ArrowUp, ChevronLeft, ShoppingCart, X } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { cartProductPath, checkoutCartInput, checkoutPath } from "../../mcp/cart-input";
+import { checkoutCartInput, checkoutPath } from "../../mcp/cart-input";
 import type { BundleCard } from "../../mcp/catalog";
 import { addPreviewBundle, changePreviewBundleCount, previewCartLines, removePreviewBundle, usePreviewCart } from "../preview-cart";
 import { BundleCarousel } from "./bundle-carousel";
 import { CartPanel } from "./cart-panel";
 import { readChatStream } from "./chat-stream";
+import { OfferDetail } from "./offer-detail";
 import "./fleek-assistant.css";
 
 const examples = [
@@ -21,7 +21,6 @@ const launcherPrompt = "Find your next bundle";
 const maxPromptLength = 1200;
 const maxHistoryLength = 20;
 const maxRecentOffers = 4;
-const money = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
 
 type ChatPane = { kind: "conversation" } | { kind: "offer"; bundle: BundleCard } | { kind: "cart" };
 
@@ -455,20 +454,7 @@ export function FleekAssistant() {
                   onCheckout={closeChat}
                 />
               ) : (
-                <div className="fleek-assistant-offer">
-                  <img src={pane.bundle.image} alt={pane.bundle.imageAlt} width={320} height={240} />
-                  <div className="fleek-assistant-offer-info">
-                    <h2>{pane.bundle.title}</h2>
-                    {pane.bundle.supplier && <p>{pane.bundle.supplier}</p>}
-                    <p>{pane.bundle.quantity} pieces · Grade {pane.bundle.grade} · {pane.bundle.bundleType}</p>
-                    <p><strong>{money.format(pane.bundle.totalPrice)}</strong> · {money.format(pane.bundle.unitPrice)} per piece</p>
-                    <p>{pane.bundle.stock} {pane.bundle.stock === 1 ? "bundle" : "bundles"} available{pane.bundle.shippingIncluded && " · Shipping included"}</p>
-                    <button className="fleek-assistant-add-offer" type="button" onClick={() => addOffer(pane.bundle)}>
-                      <ShoppingCart size={17} aria-hidden="true" /> Add to cart
-                    </button>
-                    <Link href={cartProductPath(pane.bundle)} onNavigate={closeChat}>View full listing</Link>
-                  </div>
-                </div>
+                <OfferDetail bundle={pane.bundle} onAdd={addOffer} onNavigate={closeChat} />
               )}
               {cartNotice && <p className="fleek-assistant-cart-notice" role="status">{cartNotice}</p>}
             </div>

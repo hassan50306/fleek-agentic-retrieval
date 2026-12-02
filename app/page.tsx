@@ -1,5 +1,5 @@
-import { Marketplace } from "./marketplace";
+import { FleekHome } from "./home-view";
 
-export default function Home() {
-  return <Marketplace />;
+export default function Page() {
+  return <FleekHome />;
 }

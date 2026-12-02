@@ -1,17 +1,23 @@
-import { type Metadata } from "next";
-import { type ReactNode } from "react";
-import "@fontsource-variable/manrope";
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { FleekFooter, FleekHeader } from "./chrome";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Lotroom | Wholesale Vintage",
-  description: "Explore and compare secondhand wholesale bundles by quantity, condition, and price.",
+  title: "Fleek | Vintage Wholesale Marketplace",
+  description: "Browse wholesale vintage and secondhand inventory.",
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en-GB">
-      <body>{children}</body>
+      <body>
+        <a className="skip-link" href="#main">Skip to content</a>
+        <FleekHeader />
+        <main id="main">{children}</main>
+        <FleekFooter />
+      </body>
     </html>
   );
 }

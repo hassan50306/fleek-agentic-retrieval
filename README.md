@@ -1,28 +1,26 @@
 # Fleek Agentic Retrieval
 
-Lotroom is an independent portfolio prototype for browsing wholesale secondhand bundles. It uses an original storefront design, fictional suppliers and inventory, and generated catalog photography.
+A private, local UI prototype based on Fleek’s public marketplace as observed on December 2, 2026. It reproduces the visual layouts of the public home, jacket discovery, search and product-detail screens using Fleek’s public brand assets, fonts and a small catalog snapshot.
 
 ## Run locally
 
-Use Node 24 and npm.
+Node 24 and npm are required.
 
 ```sh
 npm ci
-npm run dev
+npm run dev -- --port 3011
 ```
 
-Open [the local storefront](http://localhost:3000). Use `npm run typecheck` for the TypeScript check and `npm run build` for a production build.
+- [Marketplace home](http://127.0.0.1:3011/)
+- [Jacket discovery](http://127.0.0.1:3011/discover/jackets)
+- [Jacket search](http://127.0.0.1:3011/search?q=jackets)
+- [Sample listing](http://127.0.0.1:3011/products/9663155896558)
 
-## What the storefront supports
+Search and structured filters operate on the public sample records in `app/fleek-data.ts`. The cart is a browser-session preview. Pricing and inventory are captured values. Sign-in, messaging, and commerce take place on the official site.
 
-- Browse bundles by category and compare the price per piece with the lot price.
-- Search the sample catalog by keyword and filter by grade, listing type, price, quantity, and availability.
-- Review listing details and keep a shortlist for the current session.
+## Public references
 
-The catalog lives in `app/catalog.ts`. Search runs in the browser over the fixtures. The app requires no credentials.
-
-## Product references and assets
-
-The workflow draws on Fleek’s public [catalog](https://www.joinfleek.com/discover/jackets), [lot detail](https://www.joinfleek.com/products/workwear-jackets-6), and [supplier listing guide](https://support.joinfleek.com/hc/en-us/articles/42543042225307-Product-Listing-A-Complete-Guide-for-Suppliers).
-
-`public/catalog-sheet.webp` is an original ImageGen contact sheet. The brief asked for logo-free overhead studio photos of washed-black workwear jackets, indigo jeans, grey sweatshirts, tan chore jackets, navy jerseys, and olive overshirts in a three-by-two grid.
+- [Fleek home](https://www.joinfleek.com/home)
+- [Jacket discovery](https://www.joinfleek.com/discover/jackets)
+- [Jacket search](https://www.joinfleek.com/search?q=jackets)
+- [Sample listing](https://www.joinfleek.com/products/9663155896558)

@@ -4,10 +4,11 @@ import { ChevronDown, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
+import { readPreviewCart } from "./preview-cart";
 
 const base = "https://www.joinfleek.com";
 const appDownload = "https://qr.io/r/QkerCz";
-const categories = ["Jackets", "Outerwear", "T-shirts", "Shirts", "Tops", "Sweatshirts", "Knitwear", "Jeans", "Pants", "Shoes", "Accessories"];
+const categories = ["Jackets", "T-shirts", "Tops", "Sweatshirts", "Knitwear", "Jeans", "Trousers", "Dresses", "Skirts", "Bags", "Caps"];
 const brands = ["Ralph Lauren", "The North Face", "Lululemon", "Carhartt", "True Religion", "Columbia", "Nike", "Tommy Hilfiger"];
 const regions = ["GB £", "EUR €", "USA $", "Others"];
 
@@ -20,8 +21,7 @@ export function FleekHeader() {
   useEffect(() => {
     function updateCount() {
       try {
-        const cart = JSON.parse(sessionStorage.getItem("fleek-preview-cart") ?? "{}") as Record<string, number>;
-        setCartCount(Object.values(cart).reduce((count, quantity) => count + quantity, 0));
+        setCartCount(Object.values(readPreviewCart()).reduce<number>((count, line) => count + (typeof line === "number" ? line : line.bundles), 0));
       } catch {
         setCartCount(0);
       }
@@ -83,6 +83,7 @@ export function FleekHeader() {
       {menu && (
         <nav className={`market-menu market-menu-${menu.toLowerCase()}`} aria-label={menu}>
           {menu === "Mobile" && <strong>Categories</strong>}
+          {(menu === "Categories" || menu === "Mobile") && <Link href="/search" onClick={() => setMenu(null)}>Browse all bundles</Link>}
           {(menu === "Categories" || menu === "Mobile") && categories.map((name) => (
             <Link href={name === "Jackets" ? "/discover/jackets" : `/search?q=${encodeURIComponent(name)}`} key={name} onClick={() => setMenu(null)}>{name}</Link>
           ))}

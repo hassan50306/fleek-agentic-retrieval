@@ -178,3 +178,17 @@
   .pdp-app-offer { margin: 19px 0 21px; }
   .pdp-quantity { margin-bottom: 14px; }
 }
+
+.pdp-gallery-single { grid-template-columns: minmax(0, 1fr); }
+.pdp-demo-note { margin: 0 0 12px; color: #626876; font-size: 13px; }
+.pdp-demo-quantity { flex-wrap: wrap; margin-top: 22px; }
+.pdp-demo-quantity select { min-height: 40px; max-width: 100%; padding: 4px 10px; border: 1px solid #d5d5d5; border-radius: 4px; background: #fff; }
+.pdp-cart-button:disabled { background: #efefef; color: #555; cursor: not-allowed; }
+.pdp-facts dt { flex-shrink: 0; }
+.pdp-facts dd { padding-block: 6px; overflow-wrap: anywhere; }
+.pdp-composition { margin-top: 24px; font-size: 14px; }
+.pdp-composition h2 { margin: 0 0 8px; font-size: 16px; }
+.pdp-composition ul { margin: 0; padding: 0; list-style: none; }
+.pdp-composition li { display: grid; gap: 4px; padding: 10px 0; border-bottom: 1px solid #e4e4e4; }
+.pdp-composition li span { color: #626876; font-size: 13px; }
+.pdp-composition p { margin: 0 0 4px; }

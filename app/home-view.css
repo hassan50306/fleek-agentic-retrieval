@@ -454,3 +454,6 @@
     animation: none;
   }
 }
+
+.fleek-home-shop-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.fleek-home-shop-heading a { font-size: 14px; font-weight: 700; text-underline-offset: 3px; }

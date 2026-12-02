@@ -4,38 +4,43 @@ import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
 import { useEffect, useState } from "react";
 import { listings } from "../fleek-data";
+import { type PreviewCart, readPreviewCart, writePreviewCart } from "../preview-cart";
 
 export default function CartPage() {
-  const [cart, setCart] = useState<Record<string, number>>({});
+  const [cart, setCart] = useState<PreviewCart>({});
 
   useEffect(() => {
-    try { setCart(JSON.parse(sessionStorage.getItem("fleek-preview-cart") ?? "{}")); }
+    try { setCart(readPreviewCart()); }
     catch { setCart({}); }
   }, []);
 
-  const selected = listings.filter((lot) => cart[lot.id]);
-  function remove(id: string) {
+  const selected = Object.entries(cart).flatMap(([key, value]) => {
+    if (typeof value !== "number") return [{ key, ...value }];
+    const lot = listings.find(({ id }) => id === key);
+    return lot ? [{ key, lotId: lot.id, title: lot.title, image: lot.image, pieces: lot.quantity ?? Math.round(lot.price / lot.unit), bundles: value }] : [];
+  });
+
+  function remove(key: string) {
     const next = { ...cart };
-    delete next[id];
+    delete next[key];
+    writePreviewCart(next);
     setCart(next);
-    sessionStorage.setItem("fleek-preview-cart", JSON.stringify(next));
-    window.dispatchEvent(new Event("fleek-cart-update"));
   }
 
   return (
     <section className="preview-cart" aria-labelledby="cart-title">
       <h1 id="cart-title">Your cart</h1>
       {selected.length ? (
-        <ul>{selected.map((lot) => (
-          <li key={lot.id}>
-            <img src={lot.image} alt="" />
-            <Link href={`/products/${lot.id}`}>{lot.title}</Link>
-            <span>{cart[lot.id]} bundle{cart[lot.id] === 1 ? "" : "s"}</span>
-            <button type="button" onClick={() => remove(lot.id)}>Remove</button>
+        <ul>{selected.map(({ key, lotId, title, image, pieces, bundles }) => (
+          <li key={key}>
+            <img src={image} alt="" />
+            <Link href={`/products/${lotId}`}>{title}</Link>
+            <span>{bundles} × {pieces}-piece {bundles === 1 ? "bundle" : "bundles"}</span>
+            <button type="button" onClick={() => remove(key)}>Remove</button>
           </li>
         ))}</ul>
       ) : (
-        <div className="preview-cart-empty"><ShoppingCart size={28} /><h2>Your cart is empty</h2><Link href="/discover/jackets">Continue shopping</Link></div>
+        <div className="preview-cart-empty"><ShoppingCart size={28} /><h2>Your cart is empty</h2><Link href="/search">Continue shopping</Link></div>
       )}
     </section>
   );

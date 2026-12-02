@@ -8,3 +8,5 @@
 .DS_Store
 
 /next-env.d.ts
+/supabase/seed.sql
+/supabase/.temp/

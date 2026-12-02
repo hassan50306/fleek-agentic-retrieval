@@ -2,77 +2,38 @@
 
 import { Award, ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
-import { type ReactNode, useRef, useState } from "react";
-import { type FleekLot, listings } from "./fleek-data";
+import { useRouter } from "next/navigation";
+import { type ReactNode, useId, useRef, useState, useTransition } from "react";
+import {
+  catalogFacetKeys, catalogFacetLabels, catalogHref, catalogPriceKeys, catalogSortKeys, catalogSortLabels,
+} from "./catalog-navigation";
+import type { CatalogCard, CatalogFacets, CatalogFilters } from "./catalog-store";
 
-const related = ["80s jackets", "abercrombie fur jackets", "abercrombie jackets", "adidas jackets", "adidas retro jackets", "adidas zip up jackets", "afghan jackets", "almost famous jackets", "almost famous reworked jackets", "alpha industries jackets", "american eagle jackets", "amisu jackets", "arcteryx fleece jackets", "arcteryx jackets", "arcteryx nylon jackets", "arcteryx zip up jackets", "barbour jackets", "bebe jackets", "benetton jackets", "berghaus jackets"];
-const facets = {
-  "Quality Score": ["4.5 and above", "4 and above", "3 and above"],
-  Department: ["Men", "Women", "Unisex", "Kids"],
-  "Bundle Type": ["Exact", "Representative", "Handpick"],
-  Categories: ["Jacket", "Puffer Jacket", "Fleece Jacket", "Denim Jacket", "Leather Jacket", "Track Jacket"],
-  Brands: ["Canada Goose", "Montbell", "Nike", "Polo Ralph Lauren", "The North Face", "Tommy Hilfiger"],
-  Size: ["XS", "S", "M", "L", "XL", "XXL"],
-  Grade: ["New With Tags", "A", "A/B", "B", "B/C", "C", "A/B/C"],
-} as const;
+const related = ["Leather jackets", "Suede jackets", "Puffer jackets", "Denim jackets", "Track jackets", "Workwear jackets"];
 
-type Facet = keyof typeof facets;
-type Sort = "Relevance" | "Price: Low to High" | "Price: High to Low" | "Price per piece: Low to High" | "Best rated";
-type Filters = {
-  sort: Sort;
-  sale: boolean;
-  facets: Partial<Record<Facet, string[]>>;
-  totalMin: string;
-  totalMax: string;
-  unitMin: string;
-  unitMax: string;
-};
-const defaults: Filters = { sort: "Relevance", sale: false, facets: {}, totalMin: "", totalMax: "", unitMin: "", unitMax: "" };
-const sortOptions: Sort[] = ["Relevance", "Price: Low to High", "Price: High to Low", "Price per piece: Low to High", "Best rated"];
-const displayName = (query: string) => query ? query.replace(/(^|\s)\S/g, (letter) => letter.toUpperCase()) : "Search";
-const tokens = (value: string) => value.toLowerCase().match(/[a-z0-9]+/g) ?? [];
-const singular = (token: string) => token.length > 3 ? token.replace(/s$/, "") : token;
+type PriceKey = (typeof catalogPriceKeys)[number];
+type FilterDraft = Omit<CatalogFilters, PriceKey> & Partial<Record<PriceKey, string>>;
 
-function textMatches(query: string, text: string) {
-  const words = new Set(tokens(text).map(singular));
-  return tokens(query).map(singular).every((token) => words.has(token));
+function filterDraft({ totalMin, totalMax, unitMin, unitMax, ...filters }: CatalogFilters): FilterDraft {
+  return {
+    ...filters,
+    totalMin: totalMin?.toString(),
+    totalMax: totalMax?.toString(),
+    unitMin: unitMin?.toString(),
+    unitMax: unitMax?.toString(),
+  };
 }
 
-function filterListings(query: string, filters: Filters, mode: "search" | "discover") {
-  const boundsMatch = (price: number, min: string, max: string) =>
-    (!min || price >= Number(min)) && (!max || price <= Number(max));
-
-  const results = listings.filter((lot) => {
-    if (query !== "jacket" && query !== "jackets" && !textMatches(query, [lot.title, lot.description, ...(lot.brands ?? [])].filter(Boolean).join(" "))) return false;
-    if (filters.sale && !lot.was) return false;
-    if (!boundsMatch(lot.price, filters.totalMin, filters.totalMax) || !boundsMatch(lot.unit, filters.unitMin, filters.unitMax)) return false;
-    return Object.entries(filters.facets).every(([name, selected]) => {
-      if (!selected?.length) return true;
-      switch (name as Facet) {
-        case "Quality Score": return selected.some((value) => (lot.rating ?? 0) >= Number.parseFloat(value));
-        case "Department": return selected.includes(lot.department ?? "");
-        case "Bundle Type": return selected.includes(lot.bundleType ?? "");
-        case "Categories": return selected.some((category) => textMatches(category, lot.title));
-        case "Brands": return selected.some((brand) => textMatches(brand, [lot.title, ...(lot.brands ?? [])].join(" ")));
-        case "Size": return selected.some((size) => lot.size?.split("-").includes(size));
-        case "Grade": return selected.includes(lot.grade ?? "");
-      }
-    });
-  });
-
-  switch (filters.sort) {
-    case "Price: Low to High": return results.sort((a, b) => a.price - b.price);
-    case "Price: High to Low": return results.sort((a, b) => b.price - a.price);
-    case "Price per piece: Low to High": return results.sort((a, b) => a.unit - b.unit);
-    case "Best rated": return results.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
-    default:
-      // The public discovery and search snapshots returned the two choices in a different order.
-      if (mode === "discover" && results[2]?.id === "9477331091694" && results[3]?.id === "8923635777774") {
-        [results[2], results[3]] = [results[3], results[2]];
-      }
-      return results;
-  }
+function draftFilters({ totalMin, totalMax, unitMin, unitMax, ...draft }: FilterDraft): CatalogFilters {
+  return {
+    ...draft,
+    totalMin: totalMin ? Number(totalMin) : undefined,
+    totalMax: totalMax ? Number(totalMax) : undefined,
+    unitMin: unitMin ? Number(unitMin) : undefined,
+    unitMax: unitMax ? Number(unitMax) : undefined,
+  };
 }
+
 
 function Breadcrumb({ label, kind }: { label: string; kind: "Search" | "Discover" }) {
   return (
@@ -82,13 +43,13 @@ function Breadcrumb({ label, kind }: { label: string; kind: "Search" | "Discover
   );
 }
 
-export function ProductCard({ lot, mode = "search" }: { lot: FleekLot; mode?: "search" | "discover" }) {
+function ProductCard({ lot, mode }: { lot: CatalogCard; mode: "search" | "discover" }) {
   return (
-    <Link className="market-card" href={`/products/${lot.id}`}>
+    <Link className="market-card" href={`/products/${lot.id}`} prefetch={false}>
       <div className="market-card-media">
-        <img src={lot.image} alt={lot.title} loading="lazy" />
+        <img src={lot.image} alt={lot.imageAlt ?? lot.title} loading="lazy" />
         {lot.choice && <span className="choice-badge"><Award size={12} strokeWidth={1.8} aria-hidden="true" /> Fleek Choice</span>}
-        {!lot.choice && lot.discount && <span className="discount-badge">{lot.discount}% Discount</span>}
+        {!lot.choice && !!lot.discount && <span className="discount-badge">{lot.discount}% Discount</span>}
       </div>
       <div className="market-card-body">
         <h2>{lot.title}</h2>
@@ -98,11 +59,11 @@ export function ProductCard({ lot, mode = "search" }: { lot: FleekLot; mode?: "s
           </div>
         )}
         <div className="market-card-prices">
-          <strong className={lot.was ? "price-sale" : ""}>£{Math.round(lot.price)}</strong>
-          {lot.was && <s>£{lot.was}</s>}
+          <strong className={lot.was ? "price-sale" : ""}>£{lot.price.toLocaleString("en-GB", { maximumFractionDigits: 2 })}</strong>
+          {lot.was !== undefined && <s>£{lot.was}</s>}
         </div>
-        <span className="market-card-unit">£{lot.unit.toFixed(2)}/pc</span>
-        <span className="shipping-chip">Shipping Inc.</span>
+        <span className="market-card-unit">£{lot.unit.toFixed(2)}/pc{lot.quantity ? ` · ${lot.quantity} pcs` : ""}</span>
+        <span className="shipping-chip">{lot.shippingIncluded ? "Shipping Inc." : "Shipping extra"}</span>
       </div>
     </Link>
   );
@@ -117,104 +78,161 @@ function FilterDisclosure({ title, children }: { title: string; children: ReactN
   );
 }
 
-function SearchFilters({ filters, setFilters, onClear, onApply }: {
-  filters: Filters;
-  setFilters: (filters: Filters) => void;
+function SearchFilters({ filters, facets, setFilters, onClear, onApply }: {
+  filters: FilterDraft;
+  facets: CatalogFacets;
+  setFilters: (filters: FilterDraft) => void;
   onClear: () => void;
-  onApply: () => void;
+  onApply: (filters: CatalogFilters) => void;
 }) {
-  function toggle(name: Facet, value: string) {
-    const active = filters.facets[name] ?? [];
-    setFilters({ ...filters, facets: { ...filters.facets, [name]: active.includes(value) ? active.filter((item) => item !== value) : [...active, value] } });
-  }
+  const group = useId();
+  const requested = draftFilters(filters);
+  const invalidPrices = (
+    requested.totalMin !== undefined && requested.totalMax !== undefined && requested.totalMin > requested.totalMax
+  ) || (
+    requested.unitMin !== undefined && requested.unitMax !== undefined && requested.unitMin > requested.unitMax
+  );
 
   return (
-    <div className="search-filter-form">
+    <form className="search-filter-form" onSubmit={(event) => {
+      event.preventDefault();
+      if (!invalidPrices) onApply(requested);
+    }}>
       <FilterDisclosure title="Sort by">
-        {sortOptions.map((sort) => (
+        {catalogSortKeys.map((sort) => (
           <label className="sort-option" key={sort}>
-            <input type="radio" name="catalog-sort" checked={filters.sort === sort} onChange={() => setFilters({ ...filters, sort })} />{sort}
+            <input type="radio" name={`${group}-sort`} checked={(filters.sort ?? "relevance") === sort}
+              onChange={() => setFilters({ ...filters, sort })} />{catalogSortLabels[sort]}
           </label>
         ))}
       </FilterDisclosure>
-      <label className="filter-sale">On sale <input role="switch" type="checkbox" checked={filters.sale} onChange={(event) => setFilters({ ...filters, sale: event.target.checked })} /></label>
-      {(Object.keys(facets) as Facet[]).map((name) => (
-        <FilterDisclosure title={name} key={name}>
-          {facets[name].map((value) => <button type="button" key={value} aria-pressed={filters.facets[name]?.includes(value) ?? false} onClick={() => toggle(name, value)}>{value}</button>)}
-        </FilterDisclosure>
-      ))}
+      <label className="filter-sale">On sale <input role="switch" type="checkbox" checked={filters.sale ?? false}
+        onChange={(event) => setFilters({ ...filters, sale: event.target.checked })} /></label>
+      <FilterDisclosure title="Quality Score">
+        {[4.5, 4, 3].map((rating) => (
+          <button key={rating} type="button" aria-pressed={filters.minRating === rating}
+            onClick={() => setFilters({ ...filters, minRating: filters.minRating === rating ? undefined : rating })}>{rating} and above</button>
+        ))}
+      </FilterDisclosure>
+      {catalogFacetKeys.map((name) => {
+        const active = filters[name] ?? [];
+        const options = [...new Set([...facets[name], ...active])];
+
+        return (
+          <FilterDisclosure title={catalogFacetLabels[name]} key={name}>
+            {options.map((value) => (
+              <button type="button" key={value} aria-pressed={active.includes(value)} onClick={() => {
+                const values = active.includes(value) ? active.filter((selected) => selected !== value) : [...active, value].slice(0, 10);
+                setFilters({ ...filters, [name]: values });
+              }}>{value}</button>
+            ))}
+          </FilterDisclosure>
+        );
+      })}
       {([["Total price", "totalMin", "totalMax"], ["Price per piece", "unitMin", "unitMax"]] as const).map(([title, min, max]) => (
         <FilterDisclosure title={title} key={title}>
           <div className="filter-range">
-            <label>Min (£)<input type="number" min="0" value={filters[min]} onChange={(event) => setFilters({ ...filters, [min]: event.target.value })} /></label>
-            <label>Max (£)<input type="number" min="0" value={filters[max]} onChange={(event) => setFilters({ ...filters, [max]: event.target.value })} /></label>
+            {([["Min", min], ["Max", max]] as const).map(([label, key]) => (
+              <label key={key}>{label} (£)
+                <input type="number" min="0" max="1000000" step="0.01" value={filters[key] ?? ""} onChange={(event) => {
+                  setFilters({ ...filters, [key]: event.target.value });
+                }} />
+              </label>
+            ))}
           </div>
         </FilterDisclosure>
       ))}
-      <div className="filter-actions"><button type="button" onClick={onClear}>Clear all</button><button type="button" onClick={onApply}>Apply filters</button></div>
-    </div>
+      {invalidPrices && <p className="catalog-filter-error" role="alert">Enter a maximum price at least as high as the minimum.</p>}
+      <div className="filter-actions">
+        <button type="button" onClick={onClear}>Clear all</button>
+        <button type="submit" disabled={invalidPrices}>Apply filters</button>
+      </div>
+    </form>
   );
 }
 
-export function FleekCatalog({ query, mode }: { query: string; mode: "search" | "discover" }) {
-  const [draft, setDraft] = useState<Filters>(defaults);
-  const [filters, setFilters] = useState<Filters>(defaults);
+export function FleekCatalog({ query, mode, path, page, filters, items, total, hasMore, facets }: {
+  query: string;
+  mode: "search" | "discover";
+  path: string;
+  page: number;
+  filters: CatalogFilters;
+  items: CatalogCard[];
+  total: number;
+  hasMore: boolean;
+  facets: CatalogFacets;
+}) {
+  const router = useRouter();
+  const [draft, setDraft] = useState(() => filterDraft(filters));
+  const [pending, startTransition] = useTransition();
   const filterDialog = useRef<HTMLDialogElement>(null);
-  const label = displayName(query);
-  const results = filterListings(query.toLowerCase(), filters, mode);
-  const jacketsPage = query === "jackets" || query === "jacket";
+  const label = query ? query.replace(/(^|\s)\S/g, (character) => character.toUpperCase()) : "Wholesale catalog";
+  const jacketsPage = /^jackets?$/i.test(query);
 
-  function clearFilters() { setDraft(defaults); setFilters(defaults); }
-  function applyFilters() { setFilters(draft); filterDialog.current?.close(); }
-  function toggleSale() {
-    const updated = { ...filters, sale: !filters.sale };
-    setDraft(updated);
-    setFilters(updated);
+  function applyFilters(next: CatalogFilters) {
+    setDraft(filterDraft(next));
+    filterDialog.current?.close();
+    startTransition(() => router.push(catalogHref(path, query, next)));
   }
 
+  function clearFilters() { applyFilters({}); }
+  function openFilters() {
+    setDraft(filterDraft(filters));
+    filterDialog.current?.showModal();
+  }
+
+  const filterProps = { filters: draft, facets, setFilters: setDraft, onApply: applyFilters, onClear: clearFilters };
+
   return (
-    <div className={`market-catalog ${mode === "search" ? "market-results" : "market-discover"}`}>
+    <div className={`market-catalog market-results${mode === "discover" ? " market-discover" : ""}`}>
       <Breadcrumb label={label} kind={mode === "search" ? "Search" : "Discover"} />
       <h1>{label}</h1>
-      {mode === "discover" && (
-        <>
-          <p className="discover-count">{jacketsPage ? "10,000+" : results.length} listings</p>
-          {jacketsPage && <details className="discover-copy">
-            <summary>Step into the world of vintage fashion with our exquisite collection of jackets. Each piece tells a unique story, blending classic designs with retro charm. Our vintage wholesale jackets are carefully ... <span>Read more</span></summary>
-            <p>Browse classic, workwear, fleece and puffer jackets from wholesale suppliers.</p>
-          </details>}
-        </>
-      )}
+      <p className="discover-count" role="status">{pending ? "Updating results…" : `${total.toLocaleString("en-GB")} demo ${total === 1 ? "listing" : "listings"}`}</p>
       <div className="search-body">
-        {mode === "search" && (
-          <>
-            <aside className="search-filters" aria-label="Search filters">
-              <SearchFilters filters={draft} setFilters={setDraft} onClear={clearFilters} onApply={applyFilters} />
-            </aside>
-            <div className="mobile-filter-row" aria-label="Search filters">
-              <button type="button" className="all-filters" aria-label="All filters" onClick={() => filterDialog.current?.showModal()}><SlidersHorizontal size={16} aria-hidden="true" /></button>
-              <button type="button" onClick={() => filterDialog.current?.showModal()}>Sort By <ChevronDown size={14} /></button>
-              <button type="button" aria-pressed={filters.sale} onClick={toggleSale}>On Sale</button>
-              {Object.keys(facets).map((name) => <button key={name} type="button" onClick={() => filterDialog.current?.showModal()}>{name} <ChevronDown size={14} /></button>)}
-            </div>
-            <dialog className="filter-dialog" ref={filterDialog} aria-labelledby="mobile-filters-title">
-              <div className="mobile-filter-heading"><h2 id="mobile-filters-title">Filters</h2><button className="icon-button" type="button" aria-label="Close filters" onClick={() => filterDialog.current?.close()}><X size={20} /></button></div>
-              <SearchFilters filters={draft} setFilters={setDraft} onClear={clearFilters} onApply={applyFilters} />
-            </dialog>
-          </>
-        )}
-        {results.length ? (
-          <div className="market-grid">
-            {results.map((lot) => <ProductCard key={lot.id} lot={lot} mode={mode} />)}
+        <aside className="search-filters" aria-label="Search filters">
+          <SearchFilters {...filterProps} />
+        </aside>
+        <div className="mobile-filter-row" aria-label="Search filters">
+          <button type="button" className="all-filters" aria-label="All filters" onClick={openFilters}><SlidersHorizontal size={16} aria-hidden="true" /></button>
+          <button type="button" onClick={openFilters}>Sort By <ChevronDown size={14} aria-hidden="true" /></button>
+          <button type="button" aria-pressed={filters.sale ?? false} onClick={() => applyFilters({ ...filters, sale: !filters.sale })}>On sale</button>
+          {catalogFacetKeys.map((name) => (
+            <button key={name} type="button" onClick={openFilters}>{catalogFacetLabels[name]} <ChevronDown size={14} aria-hidden="true" /></button>
+          ))}
+        </div>
+        <dialog className="filter-dialog" ref={filterDialog} aria-labelledby="mobile-filters-title">
+          <div className="mobile-filter-heading">
+            <h2 id="mobile-filters-title">Filters</h2>
+            <button type="button" className="icon-button" aria-label="Close filters" onClick={() => filterDialog.current?.close()}><X size={20} aria-hidden="true" /></button>
           </div>
-        ) : (
-          <div className="catalog-empty"><h2>No results found</h2><p>Try another search or reset your filters.</p><button type="button" onClick={clearFilters}>Clear filters</button></div>
-        )}
+          <SearchFilters {...filterProps} />
+        </dialog>
+        <section className="catalog-results" aria-label="Listings" aria-busy={pending}>
+          {items.length ? (
+            <div className="market-grid">
+              {items.map((lot) => <ProductCard key={lot.id} lot={lot} mode={mode} />)}
+            </div>
+          ) : (
+            <div className="catalog-empty">
+              <h2>No results found</h2><p>Try another search or reset your filters.</p>
+              <button type="button" onClick={clearFilters}>Clear filters</button>
+            </div>
+          )}
+          {(page > 1 || hasMore) && (
+            <nav className="catalog-pagination" aria-label="Catalog pages">
+              {page > 1 && <Link href={catalogHref(path, query, filters, page - 1)} prefetch={false}>Previous page</Link>}
+              <span aria-current="page">Page {page}</span>
+              {hasMore && <Link href={catalogHref(path, query, filters, page + 1)} prefetch={false}>Next page</Link>}
+            </nav>
+          )}
+        </section>
       </div>
       {mode === "discover" && jacketsPage && (
         <section className="related-searches">
           <h2>Related searches</h2>
-          <ul>{related.map((term) => <li key={term}><Link href={`/discover/${term.replaceAll(" ", "-")}`}>{term}</Link></li>)}</ul>
+          <ul>{related.map((term) => (
+            <li key={term}><Link href={`/search?q=${encodeURIComponent(term)}`} prefetch={false}>{term}</Link></li>
+          ))}</ul>
         </section>
       )}
     </div>

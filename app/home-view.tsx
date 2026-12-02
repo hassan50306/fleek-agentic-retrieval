@@ -19,10 +19,10 @@ const publications = [
 ];
 
 const featured = [
-  { title: "Up to 80% off", label: "Shop Cyber Week", action: "Shop sale", href: "/search?q=jackets", light: true, art: true },
+  { title: "Up to 80% off", label: "Shop Cyber Week", action: "Shop sale", href: "/search?sale=1", light: true, art: true },
   { title: "UK & EU Suppliers", label: "Just launched", action: "Shop now", href: "/search?q=jackets", art: true },
-  { title: "Community Picks", label: "Curated by resellers, for resellers", action: "Shop now", href: "/search?q=jackets" },
-  { title: "NWT & overstock", label: "Just launched", action: "Shop now", href: "/search?q=jackets", art: true },
+  { title: "Community Picks", label: "Curated by resellers, for resellers", action: "Shop now", href: "/search?sort=rating-desc" },
+  { title: "NWT & overstock", label: "Just launched", action: "Shop now", href: "/search?grades=New+With+Tags", art: true },
 ];
 
 const brands = [
@@ -36,22 +36,25 @@ const brands = [
 
 const categories = [
   { name: "Y2K tops", image: "y2k-tops" },
-  { name: "Puffer jackets", image: "puffer-jackets", href: "/discover/jackets" },
+  { name: "Puffer jackets", image: "puffer-jackets" },
   { name: "Knitwear", image: "knitwear" },
   { name: "Workwear jackets", image: "workwear-jackets" },
   { name: "Bootcut jeans", image: "bootcut-jeans" },
   { name: "Fleece jackets", image: "fleece-jackets" },
 ];
 
-type BrowseTile = { name: string; image: string; href?: string };
+type BrowseTile = { name: string; image: string };
 
-function ShopTiles({ title, items }: { title: string; items: BrowseTile[] }) {
+function ShopTiles({ title, items, browse }: { title: string; items: BrowseTile[]; browse?: boolean }) {
   return (
     <section className="fleek-home-shop">
-      <h2>{title}</h2>
+      <div className="fleek-home-shop-heading">
+        <h2>{title}</h2>
+        {browse && <Link href="/search" prefetch={false}>Browse catalog</Link>}
+      </div>
       <div className="fleek-home-shop-grid">
-        {items.map(({ name, image, href }) => (
-          <Link href={href ?? `/search?q=${encodeURIComponent(name)}`} className="fleek-home-shop-card" key={name}>
+        {items.map(({ name, image }) => (
+          <Link href={`/search?q=${encodeURIComponent(name)}`} className="fleek-home-shop-card" key={name} prefetch={false}>
             <div className="fleek-home-shop-photo">
               <img src={`/fleek/home-${image}.webp`} alt="" loading="lazy" />
               <span>Up to 80% off</span>
@@ -88,6 +91,7 @@ function Featured() {
           <Link
             className={`fleek-home-featured-card${item.light ? " fleek-home-featured-light" : ""}${item.art ? " fleek-home-featured-art" : ""}`}
             href={item.href}
+            prefetch={false}
             key={item.title}
           >
             <img src={`/fleek/home-featured-${index + 1}.webp`} alt="" loading="lazy" />
@@ -141,7 +145,7 @@ export function FleekHome() {
       <Featured />
       <div className="fleek-home-frame fleek-home-shopping">
         <ShopTiles title="Popular brands" items={brands} />
-        <ShopTiles title="Shop by category" items={categories} />
+        <ShopTiles title="Shop by category" items={categories} browse />
       </div>
       <FleekHomeWomenswear />
       <FleekHomeMerchandising />

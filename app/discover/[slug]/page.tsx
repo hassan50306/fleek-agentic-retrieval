@@ -1,6 +1,15 @@
-import { FleekCatalog } from "../../fleek-catalog";
+import { CatalogPage } from "../../catalog-page";
+import type { CatalogSearchParams } from "../../catalog-navigation";
 
-export default async function DiscoverPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function DiscoverPage({ params, searchParams }: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<CatalogSearchParams>;
+}) {
   const { slug } = await params;
-  return <FleekCatalog query={slug.replaceAll("-", " ")} mode="discover" />;
+  return <CatalogPage
+    path={`/discover/${encodeURIComponent(slug)}`}
+    mode="discover"
+    query={slug.replaceAll("-", " ")}
+    params={await searchParams}
+  />;
 }

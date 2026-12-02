@@ -1,9 +1,6 @@
-import { FleekCatalog } from "../fleek-catalog";
+import { CatalogPage } from "../catalog-page";
+import type { CatalogSearchParams } from "../catalog-navigation";
 
-export default async function SearchPage({ searchParams }: {
-  searchParams: Promise<{ q?: string | string[] }>;
-}) {
-  const { q } = await searchParams;
-  const query = (Array.isArray(q) ? q[0] : q)?.trim() ?? "";
-  return <FleekCatalog query={query} mode="search" />;
+export default async function SearchPage({ searchParams }: { searchParams: Promise<CatalogSearchParams> }) {
+  return <CatalogPage path="/search" mode="search" params={await searchParams} />;
 }

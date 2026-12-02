@@ -1,16 +1,13 @@
 "use client";
 
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
-import Link from "next/link";
 import { type CSSProperties, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import type { BundleCard } from "../../mcp/catalog";
 
 const money = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
 const twoCardMinWidth = 480;
 
-function BundleResult({ bundle, visible, onOpen }: { bundle: BundleCard; visible: boolean; onOpen: () => void }) {
-  const path = `/products/${encodeURIComponent(bundle.listingId)}?offer=${encodeURIComponent(bundle.offerId)}`;
-
+function BundleResult({ bundle, visible, onOpen }: { bundle: BundleCard; visible: boolean; onOpen: (bundle: BundleCard) => void }) {
   return (
     <li className="fleek-assistant-bundle" inert={!visible}>
       {bundle.image.startsWith("/catalog/") && (
@@ -33,21 +30,21 @@ function BundleResult({ bundle, visible, onOpen }: { bundle: BundleCard; visible
           {bundle.stock === 1 ? "1 bundle available" : `${bundle.stock} bundles available`}
           {bundle.shippingIncluded ? " · Shipping included" : ""}
         </p>
-        <Link
-          href={path}
+        <button
+          type="button"
           className="fleek-assistant-bundle-link"
           aria-label={`View ${bundle.title}, ${bundle.quantity} pieces`}
-          onNavigate={onOpen}
+          onClick={() => onOpen(bundle)}
         >
           View bundle
           <ArrowRight size={14} aria-hidden="true" />
-        </Link>
+        </button>
       </div>
     </li>
   );
 }
 
-export function BundleCarousel({ bundles, onOpen }: { bundles: BundleCard[]; onOpen: () => void }) {
+export function BundleCarousel({ bundles, onOpen }: { bundles: BundleCard[]; onOpen: (bundle: BundleCard) => void }) {
   const trackId = useId();
   const container = useRef<HTMLElement>(null);
   const [pageSize, setPageSize] = useState(1);

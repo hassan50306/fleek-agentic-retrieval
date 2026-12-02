@@ -22,7 +22,7 @@ npm run dev -- --port 3011
 
 Images in `public/catalog` are illustrative photos generated with the built-in image tool, then compressed as WebP. Each product family shares one illustration. The inputs specified overhead wholesale seller photos of small groups of vintage garments on a neutral floor, with separate groups for outerwear, denim and workwear, tops and knits, and dresses, accessories and mixed lots. The app serves the photos as static files. Supabase stores their paths in the catalog.
 
-The local cart is a browser-session preview. Select a card to open its exact offer, add the bundle from the product page, and choose Checkout in the cart. The mock checkout rechecks offer quantities and prices against the catalog and shows a GBP subtotal. The preview uses synthetic stock and involves no payment or order.
+The local cart is a browser-session preview. Select a card to see its exact offer inside the chat. Add the offer there and choose Checkout from the in-chat cart. The mock checkout rechecks offer quantities and prices against the catalog and shows a GBP subtotal. The preview uses synthetic stock and involves no payment or order.
 
 ## Supabase
 

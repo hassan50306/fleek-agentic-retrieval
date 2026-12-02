@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ChevronDown, CircleCheck, Download, Play, ShoppingCart } from "lucide-react";
-import { maxBundlesPerLine, maxCartLines } from "../mcp/cart-input";
 import type { CatalogLot } from "./catalog-types";
 import type { FleekLot } from "./fleek-data";
-import { readPreviewCart, writePreviewCart } from "./preview-cart";
+import { addPreviewBundle } from "./preview-cart";
 import "./product-detail.css";
 
 const addedToCart = "Added to your preview cart.";
@@ -75,26 +74,11 @@ export function ProductDetail({ lot, initialOfferId }: { lot: FleekLot | Catalog
     if (outOfStock) return;
 
     try {
-      const cart = readPreviewCart();
-      const key = offer ? `${lot.id}/${offer.id}` : lot.id;
-      const saved = cart[key];
-      const bundles = (typeof saved === "number" ? saved : saved?.bundles ?? 0) + 1;
-      if (!saved && Object.keys(cart).length >= maxCartLines) {
-        setCartNotice(`Your preview cart can hold up to ${maxCartLines} different offers.`);
-        return;
-      }
-      if (offer && bundles > offer.stock) {
-        setCartNotice("You’ve added all the available bundles for this size.");
-        return;
-      }
-      if (bundles > maxBundlesPerLine) {
-        setCartNotice(`Your preview cart can hold up to ${maxBundlesPerLine} bundles per offer.`);
-        return;
-      }
-
-      cart[key] = { bundles, lotId: lot.id, title: lot.title, image: lot.image, pieces: quantity };
-      writePreviewCart(cart);
-      setCartNotice(addedToCart);
+      const error = addPreviewBundle({
+        lotId: lot.id, title: lot.title, image: lot.image, pieces: quantity, price,
+        offerId: offer?.id, stock: offer?.stock,
+      });
+      setCartNotice(error ?? addedToCart);
     } catch {
       setCartNotice("Unable to save this bundle to your preview cart. Please try again.");
     }

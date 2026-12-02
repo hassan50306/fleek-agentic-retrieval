@@ -1,10 +1,14 @@
 "use client";
 
-import { ArrowUp, X } from "lucide-react";
+import { ArrowUp, ChevronLeft, ShoppingCart, X } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { cartProductPath, checkoutCartInput, checkoutPath } from "../../mcp/cart-input";
 import type { BundleCard } from "../../mcp/catalog";
+import { addPreviewBundle, changePreviewBundleCount, previewCartLines, removePreviewBundle, usePreviewCart } from "../preview-cart";
 import { BundleCarousel } from "./bundle-carousel";
+import { CartPanel } from "./cart-panel";
 import { readChatStream } from "./chat-stream";
 import "./fleek-assistant.css";
 
@@ -17,6 +21,9 @@ const launcherPrompt = "Find your next bundle";
 const maxPromptLength = 1200;
 const maxHistoryLength = 20;
 const maxRecentOffers = 4;
+const money = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
+
+type ChatPane = { kind: "conversation" } | { kind: "offer"; bundle: BundleCard } | { kind: "cart" };
 
 type Message = {
   id: number;
@@ -44,12 +51,20 @@ export function FleekAssistant() {
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [pending, setPending] = useState(false);
+  const [pane, setPane] = useState<ChatPane>({ kind: "conversation" });
+  const [cartNotice, setCartNotice] = useState("");
+  const cartLines = previewCartLines(usePreviewCart());
+  const cartCount = cartLines.reduce((count, line) => count + line.bundles, 0);
+  const checkout = checkoutCartInput.safeParse(cartLines.map(({ lotId, offerId, bundles }) => ({ listingId: lotId, offerId, bundles })));
+  const checkoutHref = checkout.success ? checkoutPath(checkout.data) : undefined;
   const launcherContainer = useRef<HTMLDivElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const launcherInput = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
   const transcript = useRef<HTMLDivElement>(null);
+  const secondaryPane = useRef<HTMLDivElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
   const inFlight = useRef<AbortController | null>(null);
   const brief = useRef<unknown>(undefined);
   const nextMessage = useRef(0);
@@ -103,8 +118,12 @@ export function FleekAssistant() {
 
   useEffect(() => {
     const log = transcript.current;
-    if (open && log && followTranscript.current) log.scrollTop = log.scrollHeight;
-  }, [messages, open, pending]);
+    if (open && pane.kind === "conversation" && log && followTranscript.current) log.scrollTop = log.scrollHeight;
+  }, [messages, open, pending, pane.kind]);
+
+  useEffect(() => {
+    if (open && pane.kind !== "conversation") secondaryPane.current?.focus({ preventScroll: true });
+  }, [open, pane.kind]);
 
   function collapseLauncher() {
     setMode("collapsed");
@@ -135,6 +154,51 @@ export function FleekAssistant() {
     send(draft);
   }
 
+  function openPane(next: Exclude<ChatPane, { kind: "conversation" }>) {
+    if (pane.kind === "conversation" && document.activeElement instanceof HTMLElement) {
+      returnFocus.current = document.activeElement;
+    }
+    setCartNotice("");
+    setPane(next);
+  }
+
+  function backToChat() {
+    setPane({ kind: "conversation" });
+    requestAnimationFrame(() => returnFocus.current?.focus({ preventScroll: true }));
+  }
+
+  function addOffer(bundle: BundleCard) {
+    try {
+      const error = addPreviewBundle({
+        lotId: bundle.listingId, offerId: bundle.offerId, title: bundle.title,
+        image: bundle.image, pieces: bundle.quantity, stock: bundle.stock, price: bundle.totalPrice,
+      });
+      if (error) setCartNotice(error);
+      else openPane({ kind: "cart" });
+    } catch {
+      setCartNotice("Couldn’t update your cart. Try again.");
+    }
+  }
+
+  function changeOfferQuantity(key: string, change: -1 | 1) {
+    try {
+      changePreviewBundleCount(key, change);
+      setCartNotice("");
+    } catch {
+      setCartNotice("Couldn’t update your cart. Try again.");
+    }
+  }
+
+  function removeOffer(key: string) {
+    try {
+      removePreviewBundle(key);
+      setCartNotice("Bundle removed.");
+      secondaryPane.current?.focus({ preventScroll: true });
+    } catch {
+      setCartNotice("Couldn’t update your cart. Try again.");
+    }
+  }
+
   function closeChat() {
     dialog.current?.close();
   }
@@ -142,6 +206,7 @@ export function FleekAssistant() {
   function onChatClose() {
     const panel = dialog.current;
     setMode("collapsed");
+    setPane({ kind: "conversation" });
     requestAnimationFrame(() => {
       const transitions = panel?.getAnimations() ?? [];
       void Promise.allSettled(transitions.map((transition) => transition.finished)).then(() => {
@@ -300,7 +365,18 @@ export function FleekAssistant() {
       >
         <div className="fleek-assistant-surface">
           <header className="fleek-assistant-header">
-            <img className="fleek-assistant-logo" src="/fleek/logo.webp" alt="" width={64} height={23} />
+            {pane.kind === "conversation" ? (
+              <img className="fleek-assistant-logo" src="/fleek/logo.webp" alt="" width={64} height={23} />
+            ) : (
+              <button type="button" className="fleek-assistant-header-action" onClick={backToChat}>
+                <ChevronLeft size={17} aria-hidden="true" /> Back to chat
+              </button>
+            )}
+            {pane.kind !== "cart" && (
+              <button type="button" className="fleek-assistant-header-action fleek-assistant-cart-toggle" onClick={() => openPane({ kind: "cart" })}>
+                <ShoppingCart size={17} aria-hidden="true" /> Cart{cartCount > 0 && <span>{cartCount}</span>}
+              </button>
+            )}
             <button type="button" className="fleek-assistant-close" aria-label="Close chat" onClick={closeChat}>
               <X size={18} aria-hidden="true" />
             </button>
@@ -309,6 +385,7 @@ export function FleekAssistant() {
           <div
             ref={transcript}
             className="fleek-assistant-transcript"
+            hidden={pane.kind !== "conversation"}
             role="log"
             aria-label="Conversation"
             aria-busy={pending}
@@ -344,7 +421,7 @@ export function FleekAssistant() {
               <ol className="fleek-assistant-messages">
                 {messages.map((message, index) => (
                   <li key={message.id} className={`fleek-assistant-message fleek-assistant-message-${message.role}`}>
-                    {!!message.bundles?.length && <BundleCarousel bundles={message.bundles} onOpen={closeChat} />}
+                    {!!message.bundles?.length && <BundleCarousel bundles={message.bundles} onOpen={(bundle) => openPane({ kind: "offer", bundle })} />}
                     {message.content && <p className="fleek-assistant-message-text">{message.content}</p>}
                     {message.error && (
                       <div className="fleek-assistant-error">
@@ -361,10 +438,45 @@ export function FleekAssistant() {
               </ol>
             )}
           </div>
-          {pending && <p className="fleek-assistant-progress" role="status">Looking for matching bundles…</p>}
+          {pane.kind !== "conversation" && (
+            <div
+              key={pane.kind}
+              ref={secondaryPane}
+              className="fleek-assistant-transcript fleek-assistant-secondary"
+              tabIndex={-1}
+              aria-label={pane.kind === "cart" ? "Preview cart" : "Bundle details"}
+            >
+              {pane.kind === "cart" ? (
+                <CartPanel
+                  lines={cartLines}
+                  checkoutHref={checkoutHref}
+                  onChangeQuantity={changeOfferQuantity}
+                  onRemove={removeOffer}
+                  onCheckout={closeChat}
+                />
+              ) : (
+                <div className="fleek-assistant-offer">
+                  <img src={pane.bundle.image} alt={pane.bundle.imageAlt} width={320} height={240} />
+                  <div className="fleek-assistant-offer-info">
+                    <h2>{pane.bundle.title}</h2>
+                    {pane.bundle.supplier && <p>{pane.bundle.supplier}</p>}
+                    <p>{pane.bundle.quantity} pieces · Grade {pane.bundle.grade} · {pane.bundle.bundleType}</p>
+                    <p><strong>{money.format(pane.bundle.totalPrice)}</strong> · {money.format(pane.bundle.unitPrice)} per piece</p>
+                    <p>{pane.bundle.stock} {pane.bundle.stock === 1 ? "bundle" : "bundles"} available{pane.bundle.shippingIncluded && " · Shipping included"}</p>
+                    <button className="fleek-assistant-add-offer" type="button" onClick={() => addOffer(pane.bundle)}>
+                      <ShoppingCart size={17} aria-hidden="true" /> Add to cart
+                    </button>
+                    <Link href={cartProductPath(pane.bundle)} onNavigate={closeChat}>View full listing</Link>
+                  </div>
+                </div>
+              )}
+              {cartNotice && <p className="fleek-assistant-cart-notice" role="status">{cartNotice}</p>}
+            </div>
+          )}
+          {pane.kind === "conversation" && pending && <p className="fleek-assistant-progress" role="status">Looking for matching bundles…</p>}
         </div>
 
-        <div className="fleek-assistant-composer-area">
+        <div className="fleek-assistant-composer-area" hidden={pane.kind !== "conversation"}>
           <form
             className="fleek-assistant-composer"
             onSubmit={(event) => {

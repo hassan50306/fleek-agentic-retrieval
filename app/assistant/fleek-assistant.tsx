@@ -4,12 +4,13 @@ import { ArrowUp, ChevronLeft, ShoppingCart, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { checkoutCartInput, checkoutPath } from "../../mcp/cart-input";
-import type { BundleCard } from "../../mcp/catalog";
+import type { BundleCard, SearchBundlesInput } from "../../mcp/catalog";
 import { addPreviewBundle, changePreviewBundleCount, previewCartLines, removePreviewBundle, usePreviewCart } from "../preview-cart";
 import { BundleCarousel } from "./bundle-carousel";
 import { CartPanel } from "./cart-panel";
 import { readChatStream } from "./chat-stream";
 import { OfferDetail } from "./offer-detail";
+import { SearchRequirements } from "./search-requirements";
 import "./fleek-assistant.css";
 
 const examples = [
@@ -29,6 +30,7 @@ type Message = {
   role: "user" | "assistant";
   content: string;
   bundles?: BundleCard[];
+  requirements?: SearchBundlesInput;
   error?: string;
 };
 
@@ -65,7 +67,7 @@ export function FleekAssistant() {
   const secondaryPane = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const inFlight = useRef<AbortController | null>(null);
-  const brief = useRef<unknown>(undefined);
+  const brief = useRef<SearchBundlesInput | undefined>(undefined);
   const nextMessage = useRef(0);
   const followTranscript = useRef(true);
   const open = mode === "chat";
@@ -241,16 +243,22 @@ export function FleekAssistant() {
         body: JSON.stringify({ messages: conversation, brief: brief.current, recentOffers: recentOffers(history) }),
         signal: controller.signal,
       });
+      // Search sends its brief before its cards. A details result carries no search brief.
+      let nextResultBrief: SearchBundlesInput | undefined;
       await readChatStream(response, (event) => {
         switch (event.type) {
           case "text":
             updateReply(reply.id, (message) => ({ ...message, content: message.content + event.delta }));
             break;
-          case "bundles":
-            updateReply(reply.id, (message) => ({ ...message, bundles: event.bundles }));
+          case "bundles": {
+            const requirements = nextResultBrief;
+            nextResultBrief = undefined;
+            updateReply(reply.id, (message) => ({ ...message, bundles: event.bundles, requirements }));
             break;
+          }
           case "brief":
             brief.current = event.brief;
+            nextResultBrief = event.brief;
             break;
         }
       });
@@ -420,6 +428,7 @@ export function FleekAssistant() {
               <ol className="fleek-assistant-messages">
                 {messages.map((message, index) => (
                   <li key={message.id} className={`fleek-assistant-message fleek-assistant-message-${message.role}`}>
+                    {message.requirements && <SearchRequirements brief={message.requirements} />}
                     {!!message.bundles?.length && <BundleCarousel bundles={message.bundles} onOpen={(bundle) => openPane({ kind: "offer", bundle })} />}
                     {message.content && <p className="fleek-assistant-message-text">{message.content}</p>}
                     {message.error && (

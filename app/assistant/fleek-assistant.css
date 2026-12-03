@@ -359,9 +359,39 @@ body:has(.fleek-assistant:modal) {
   background: var(--ask-raised);
 }
 
-.fleek-assistant-message-assistant:has(> .fleek-assistant-bundle-carousel) {
+.fleek-assistant-message-assistant:has(> :is(.fleek-assistant-bundle-carousel, .fleek-assistant-requirements)) {
   display: grid;
   gap: 12px;
+}
+
+.fleek-assistant-requirements {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.fleek-assistant-requirements p {
+  margin: 0;
+  color: var(--ask-muted);
+  font-weight: 600;
+}
+
+.fleek-assistant-requirements ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fleek-assistant-requirements li {
+  max-width: 100%;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: var(--ask-raised);
 }
 
 .fleek-assistant-bundle-carousel {

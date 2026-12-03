@@ -1,9 +1,9 @@
-import type { BundleCard } from "../../mcp/catalog";
+import type { BundleCard, SearchBundlesInput } from "../../mcp/catalog";
 
 export type ChatEvent =
   | { type: "text"; delta: string }
   | { type: "bundles"; bundles: BundleCard[] }
-  | { type: "brief"; brief: unknown }
+  | { type: "brief"; brief: SearchBundlesInput }
   | { type: "error"; message: string }
   | { type: "done" };
 

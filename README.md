@@ -12,6 +12,7 @@ npm run dev -- --port 3011
 ```
 
 - [Marketplace home](http://127.0.0.1:3011/)
+- [Technical walkthrough](http://127.0.0.1:3011/architecture)
 - [Browse the demo catalog](http://127.0.0.1:3011/search)
 - [Jacket discovery](http://127.0.0.1:3011/discover/jackets)
 - [Search for leather jackets](http://127.0.0.1:3011/search?q=leather+jackets)

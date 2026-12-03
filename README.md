@@ -1,6 +1,6 @@
 # Fleek Agentic Retrieval
 
-A private, local prototype based on Fleek's public marketplace. The homepage reproduces the public marketplace layout. The demo storefront adds a synthetic wholesale catalog for search and sourcing experiments.
+A prototype based on Fleek's public marketplace. The homepage reproduces the public marketplace layout. The demo storefront adds a synthetic wholesale catalog for search and sourcing experiments.
 
 ## Run locally
 
@@ -55,6 +55,19 @@ MCP clients can use `add_to_cart` to set the quantity of an exact offer and retu
 ### Semantic index
 
 Keep `FLEEK_EMBED_TOKEN` in Supabase function secrets and in the app's untracked environment only if using the embedding function. Apply the semantic-search migration, deploy `fleek-embed`, then run `node --env-file=.env.local scripts/seed-catalog-embeddings.mjs > /tmp/fleek-embeddings.sql`. Apply the generated SQL after the catalog seed. Regenerate vectors when listing search text changes.
+
+## Deploy to Fly.io
+
+The Fly configuration runs a standalone Next.js build on one auto-stopping Machine in London. The technical walkthrough at `/architecture` serves as the HTTP health check.
+
+Set `OPENAI_API_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `FLEEK_MCP_URL`, and `FLEEK_MCP_TOKEN` as Fly runtime secrets. Point `FLEEK_MCP_URL` at the hosted Alpic MCP endpoint. The deployed app uses a process-local hourly chat limit configured in `fly.toml`.
+
+```sh
+fly apps create fleek-agentic-retrieval --org personal
+fly deploy --remote-only --ha=false
+```
+
+The Docker image excludes local environment files. The checkout preview reads prices and stock from the configured catalog at request time.
 
 ## Public references
 

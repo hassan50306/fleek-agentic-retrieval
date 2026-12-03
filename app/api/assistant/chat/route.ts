@@ -10,6 +10,21 @@ import {
 
 export const runtime = "nodejs";
 
+const hourMs = 60 * 60 * 1000;
+let usageWindow = { hour: 0, turns: 0 };
+
+function canStartChatTurn() {
+  const limit = Number(process.env.FLEEK_CHAT_TURNS_PER_HOUR);
+  if (!Number.isSafeInteger(limit) || limit < 1) return true;
+
+  const hour = Math.floor(Date.now() / hourMs);
+  if (usageWindow.hour !== hour) usageWindow = { hour, turns: 0 };
+  if (usageWindow.turns >= limit) return false;
+
+  usageWindow.turns += 1;
+  return true;
+}
+
 const chatRequest = z.strictObject({
   messages: z.array(z.strictObject({
     role: z.enum(["user", "assistant"]),
@@ -209,6 +224,14 @@ export async function POST(request: Request) {
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   if (!apiKey) {
     return Response.json({ error: "The assistant is waiting for its OpenAI API key." }, { status: 503 });
+  }
+
+  if (!canStartChatTurn()) {
+    const retryAfter = Math.ceil((hourMs - Date.now() % hourMs) / 1000);
+    return Response.json({ error: "The demo reached its hourly chat limit. Try again later." }, {
+      status: 429,
+      headers: { "Retry-After": String(retryAfter) },
+    });
   }
 
   const openai = new OpenAI({ apiKey, maxRetries: 0 });

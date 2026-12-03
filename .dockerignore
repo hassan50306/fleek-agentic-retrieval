@@ -1,0 +1,10 @@
+.git/
+.next/
+node_modules/
+.env*
+*.tsbuildinfo
+.DS_Store
+out/
+coverage/
+supabase/.temp/
+supabase/seed.sql
